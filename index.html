@@ -42,48 +42,16 @@
   <main>
     <section class="section section-hero" id="hero" aria-labelledby="hero-title">
       <div class="container hero-shell">
-        <div class="hero-canvas" aria-hidden="true">
-          <div class="hero-watermark">YUKINO</div>
-          <div class="hero-glow"></div>
-          <div class="hero-orbit hero-orbit-outer"></div>
-          <div class="hero-orbit hero-orbit-inner"></div>
-          <div class="hero-core">
-            <svg
-              class="snowflake-svg"
-              viewBox="0 0 240 240"
-              width="240"
-              height="240"
-              fill="none"
-              focusable="false"
-              aria-hidden="true"
-            >
-              <defs>
-                <linearGradient id="snowflake-gradient" x1="24" y1="24" x2="216" y2="216" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#7dd3fc" />
-                  <stop offset="52%" stop-color="#a5b4fc" />
-                  <stop offset="100%" stop-color="#c4b5fd" />
-                </linearGradient>
-                <g id="snowflake-arm">
-                  <line x1="120" y1="120" x2="120" y2="20" stroke-width="2.2" />
-                  <polyline points="107,47 120,34 133,47" stroke-width="2" />
-                  <polyline points="98,74 120,54 142,74" stroke-width="2" />
-                  <polyline points="108,95 120,84 132,95" stroke-width="1.6" />
-                  <polygon points="120,10 124.5,19.5 120,27 115.5,19.5" fill="url(#snowflake-gradient)" stroke="none" />
-                </g>
-              </defs>
-              <g stroke="url(#snowflake-gradient)" stroke-linecap="round" stroke-linejoin="round">
-                <use href="#snowflake-arm" />
-                <use href="#snowflake-arm" transform="rotate(60 120 120)" />
-                <use href="#snowflake-arm" transform="rotate(120 120 120)" />
-                <use href="#snowflake-arm" transform="rotate(180 120 120)" />
-                <use href="#snowflake-arm" transform="rotate(240 120 120)" />
-                <use href="#snowflake-arm" transform="rotate(300 120 120)" />
-                <polygon points="120,94 142.5,107 142.5,133 120,146 97.5,133 97.5,107" stroke-width="1.8" />
-                <polygon points="120,108 130.4,114 130.4,126 120,132 109.6,126 109.6,114" stroke-width="1.4" opacity="0.85" />
-                <circle cx="120" cy="120" r="3.6" fill="url(#snowflake-gradient)" stroke="none" />
-              </g>
-            </svg>
-          </div>
+        <div class="hero-canvas">
+          <div class="hero-watermark" aria-hidden="true">YUKINO</div>
+          <div class="hero-glow" aria-hidden="true"></div>
+          <img
+            class="hero-photo"
+            src="assets/hero-snowflake.jpg"
+            alt=""
+            decoding="async"
+            fetchpriority="high"
+          >
         </div>
 
         <div class="hero-footer">
@@ -145,24 +113,17 @@
             </div>
           </article>
 
-          <article class="highlight-slide" id="hl-panel-precision" role="tabpanel" aria-labelledby="hl-tab-precision" hidden>
+          <article class="highlight-slide highlight-slide-photo" id="hl-panel-precision" role="tabpanel" aria-labelledby="hl-tab-precision" hidden>
+            <img
+              class="highlight-photo"
+              src="assets/highlight-precision.jpg"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            >
             <div class="highlight-overlay">
               <h3 class="highlight-heading">快，而且准。</h3>
               <p class="highlight-text">先给答案，再给依据。不绕弯子，不编造，不知道就直说不知道。</p>
-            </div>
-            <div class="media-art art-precision" aria-hidden="true">
-              <svg viewBox="0 0 640 240" class="art-svg" fill="none" focusable="false">
-                <defs>
-                  <linearGradient id="prism-grad" x1="220" y1="40" x2="420" y2="200" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#7dd3fc" />
-                    <stop offset="100%" stop-color="#c4b5fd" />
-                  </linearGradient>
-                </defs>
-                <line x1="40" y1="120" x2="275" y2="120" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" />
-                <polygon points="320,38 408,192 232,192" fill="rgba(255,255,255,0.03)" stroke="url(#prism-grad)" stroke-width="2" />
-                <line x1="365" y1="120" x2="600" y2="120" stroke="url(#prism-grad)" stroke-width="2.5" />
-                <circle cx="585" cy="120" r="5" fill="#7dd3fc" />
-              </svg>
             </div>
           </article>
 
@@ -300,10 +261,14 @@
 
         <div class="gallery-track reveal" id="scenario-track">
           <article class="gallery-card">
-            <div class="gallery-media gallery-media-plan" aria-hidden="true">
-              <div class="gm-shape gm-bars">
-                <span></span><span></span><span></span>
-              </div>
+            <div class="gallery-media gallery-media-photo">
+              <img
+                class="gallery-photo"
+                src="assets/scene-planning.jpg"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              >
             </div>
             <p class="gallery-caption"><strong>日程与行程。</strong>时间、偏好与冲突一次理顺，变更顺手同步。</p>
           </article>
