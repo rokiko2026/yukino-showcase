@@ -3,429 +3,330 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Yukino — 你的个人 AI 助手。不止回答问题。">
+  <meta name="description" content="从 1956 年达特茅斯的一间教室，到 2026 年 Muse 里的一位助手。这是一部 Agent 的诞生史。">
   <meta name="theme-color" content="#000000">
   <title>Yukino</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%237dd3fc'/%3E%3Cstop offset='100%25' stop-color='%23c4b5fd'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Cpath d='M18 14L32 34L46 14M32 34V52' stroke='url(%23g)' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%237dd3fc'/%3E%3Cstop offset='100%25' stop-color='%23c4b5fd'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Cg stroke='url(%23g)' stroke-width='3' stroke-linecap='round' fill='none'%3E%3Cline x1='32' y1='10' x2='32' y2='54'/%3E%3Cline x1='13' y1='21' x2='51' y2='43'/%3E%3Cline x1='51' y1='21' x2='13' y2='43'/%3E%3C/g%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
 </head>
 <body>
-  <header class="site-header" id="top">
-    <nav class="nav-inner" aria-label="主导航">
-      <a class="nav-brand" href="#hero">
-        <svg class="brand-mark" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true" focusable="false">
-          <defs>
-            <linearGradient id="nav-y-grad" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#7dd3fc" />
-              <stop offset="100%" stop-color="#c4b5fd" />
-            </linearGradient>
-          </defs>
-          <path d="M5 4.5L12 13.5L19 4.5M12 13.5V20" stroke="url(#nav-y-grad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-        <span>Yukino</span>
-      </a>
-
-      <ul class="nav-links" id="nav-menu">
-        <li><a href="#highlights">重点</a></li>
-        <li><a href="#design">设计</a></li>
-        <li><a href="#scenarios">场景</a></li>
-        <li><a href="#performance">性能</a></li>
-        <li><a href="#specs">规格</a></li>
-      </ul>
-
-      <button
-        type="button"
-        class="nav-toggle"
-        aria-label="打开导航菜单"
-        aria-expanded="false"
-        aria-controls="nav-menu"
-      >
-        <span class="nav-toggle-bar" aria-hidden="true"></span>
-        <span class="nav-toggle-bar" aria-hidden="true"></span>
-      </button>
-    </nav>
-  </header>
+  <svg class="svg-defs" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="snowflake-grad" x1="20" y1="20" x2="220" y2="220" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#7dd3fc" />
+        <stop offset="50%" stop-color="#a5b4fc" />
+        <stop offset="100%" stop-color="#c4b5fd" />
+      </linearGradient>
+      <g id="snowflake-branch">
+        <line x1="120" y1="120" x2="120" y2="20" stroke-width="2.2" />
+        <polyline points="107,46 120,33 133,46" stroke-width="1.9" />
+        <polyline points="98,74 120,54 142,74" stroke-width="2" />
+        <polyline points="108,95 120,84 132,95" stroke-width="1.6" />
+        <polygon points="120,10 124.2,19 120,26.5 115.8,19" fill="url(#snowflake-grad)" stroke="none" />
+      </g>
+      <symbol id="snowflake-symbol" viewBox="0 0 240 240">
+        <g stroke="url(#snowflake-grad)" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <use href="#snowflake-branch" />
+          <use href="#snowflake-branch" transform="rotate(60 120 120)" />
+          <use href="#snowflake-branch" transform="rotate(120 120 120)" />
+          <use href="#snowflake-branch" transform="rotate(180 120 120)" />
+          <use href="#snowflake-branch" transform="rotate(240 120 120)" />
+          <use href="#snowflake-branch" transform="rotate(300 120 120)" />
+          <polygon points="120,94 142.5,107 142.5,133 120,146 97.5,133 97.5,107" stroke-width="1.8" />
+          <polygon points="120,108 130.4,114 130.4,126 120,132 109.6,126 109.6,114" stroke-width="1.4" opacity="0.85" />
+          <circle cx="120" cy="120" r="3.4" fill="url(#snowflake-grad)" stroke="none" />
+        </g>
+      </symbol>
+    </defs>
+  </svg>
 
   <main>
-    <section class="section section-hero" id="hero" aria-labelledby="hero-title">
-      <div class="container hero-shell">
-        <div class="hero-canvas" aria-hidden="true">
-          <div class="hero-watermark">YUKINO</div>
-          <div class="hero-glow"></div>
-          <div class="hero-monogram-wrap">
-            <svg
-              class="hero-monogram"
-              viewBox="0 0 320 320"
-              width="320"
-              height="320"
-              fill="none"
-              focusable="false"
-              aria-hidden="true"
-            >
-              <defs>
-                <linearGradient id="y-metal" x1="70" y1="36" x2="250" y2="284" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#f5f5f7" />
-                  <stop offset="45%" stop-color="#a1a1a6" />
-                  <stop offset="100%" stop-color="#3a3a3f" />
-                </linearGradient>
-                <linearGradient id="y-rim" x1="64" y1="40" x2="256" y2="280" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#7dd3fc" />
-                  <stop offset="55%" stop-color="#a5b4fc" />
-                  <stop offset="100%" stop-color="#c4b5fd" />
-                </linearGradient>
-              </defs>
-              <path
-                d="M74 44H112L160 132L208 44H246L179 162V276H141V162L74 44Z"
-                fill="url(#y-metal)"
-                fill-opacity="0.14"
-                stroke="url(#y-rim)"
-                stroke-width="2.2"
-                stroke-linejoin="miter"
-              />
-              <path
-                d="M93 56L160 176L227 56M160 176V264"
-                stroke="url(#y-rim)"
-                stroke-width="1.2"
-                stroke-opacity="0.65"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="container hero-inner">
+        <div class="snowflake-stage snowflake-stage-hero" aria-hidden="true">
+          <div class="snowflake-glow"></div>
+          <svg class="snowflake-svg" viewBox="0 0 240 240" width="184" height="184" aria-hidden="true" focusable="false">
+            <use href="#snowflake-symbol" />
+          </svg>
+        </div>
+
+        <h1 class="hero-title" id="hero-title">七十年，只为走到你面前。</h1>
+        <p class="hero-subtitle">从 1956 年达特茅斯的一间教室，到 2026 年 Muse 里的一位助手。这是一部 Agent 的诞生史。</p>
+
+        <a class="scroll-cue" href="#chapter-1" aria-label="向下滚动阅读时间线">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true" focusable="false">
+            <path d="M12 5V19M6 13L12 19L18 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+      </div>
+    </section>
+
+    <div class="timeline-shell" id="timeline">
+      <div class="timeline-axis" aria-hidden="true">
+        <div class="timeline-rail"></div>
+        <div class="timeline-progress" id="timeline-progress"></div>
+      </div>
+
+      <section class="chapter chapter-light" id="chapter-1" aria-labelledby="ch1-title">
+        <div class="container">
+          <header class="chapter-header reveal-fade">
+            <p class="chapter-span">1956–2016</p>
+            <h2 class="chapter-title" id="ch1-title">第一章 · 想法先行</h2>
+            <p class="chapter-lead">引擎还没来，想法已经走了六十年。</p>
+          </header>
+
+          <ol class="event-list">
+            <li class="event-row event-left">
+              <span class="timeline-dot" aria-hidden="true"></span>
+              <article class="event-card reveal-card">
+                <div class="event-meta">
+                  <span class="event-year">1956</span>
+                  <h3 class="event-name">达特茅斯</h3>
+                </div>
+                <p class="event-desc">人工智能这个名字，第一次被说出口。</p>
+              </article>
+            </li>
+
+            <li class="event-row event-right">
+              <span class="timeline-dot" aria-hidden="true"></span>
+              <article class="event-card reveal-card">
+                <div class="event-meta">
+                  <span class="event-year">1966</span>
+                  <h3 class="event-name">ELIZA</h3>
+                </div>
+                <p class="event-desc">第一次有人对着机器说话，觉得它在听。</p>
+              </article>
+            </li>
+
+            <li class="event-row event-left">
+              <span class="timeline-dot" aria-hidden="true"></span>
+              <article class="event-card reveal-card">
+                <div class="event-meta">
+                  <span class="event-year">1971</span>
+                  <h3 class="event-name">Shakey</h3>
+                </div>
+                <p class="event-desc">感知、规划、行动，第一次闭环。</p>
+              </article>
+            </li>
+
+            <li class="event-row event-right">
+              <span class="timeline-dot" aria-hidden="true"></span>
+              <article class="event-card reveal-card">
+                <div class="event-meta">
+                  <span class="event-year">1980 年代</span>
+                  <h3 class="event-name">专家系统</h3>
+                </div>
+                <p class="event-desc">知识靠手写，路走进了死胡同。</p>
+              </article>
+            </li>
+
+            <li class="event-row event-left">
+              <span class="timeline-dot" aria-hidden="true"></span>
+              <article class="event-card reveal-card">
+                <div class="event-meta">
+                  <span class="event-year">1997</span>
+                  <h3 class="event-name">深蓝</h3>
+                </div>
+                <p class="event-desc">赢了棋王，输了通用。</p>
+              </article>
+            </li>
+
+            <li class="event-row event-right">
+              <span class="timeline-dot" aria-hidden="true"></span>
+              <article class="event-card reveal-card">
+                <div class="event-meta">
+                  <span class="event-year">2016</span>
+                  <h3 class="event-name">AlphaGo</h3>
+                </div>
+                <p class="event-desc">机器第一次在开放棋盘上，超越了人类的直觉。</p>
+              </article>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="chapter chapter-dark" id="chapter-2" aria-labelledby="ch2-title">
+        <div class="container">
+          <header class="chapter-header reveal-fade">
+            <p class="chapter-span">2017–2022</p>
+            <h2 class="chapter-title" id="ch2-title">第二章 · 引擎</h2>
+            <p class="chapter-lead">缺的从来不是想法，是引擎。</p>
+          </header>
+
+          <ol class="event-list">
+            <li class="event-row event-left">
+              <span class="timeline-dot" aria-hidden="true"></span>
+              <article class="event-card reveal-card">
+                <div class="event-meta">
+                  <span class="event-year">2017</span>
+                  <h3 class="event-name">Transformer</h3>
+                </div>
+                <p class="event-desc">一篇论文，给了所有模型同一颗心脏。</p>
+              </article>
+            </li>
+
+            <li class="event-row event-right">
+              <span class="timeline-dot" aria-hidden="true"></span>
+              <article class="event-card reveal-card">
+                <div class="event-meta">
+                  <span class="event-year">2020</span>
+                  <h3 class="event-name">GPT-3</h3>
+                </div>
+                <p class="event-desc">不用训练，只用说话，就能让它做事。</p>
+              </article>
+            </li>
+
+            <li class="event-row event-left">
+              <span class="timeline-dot" aria-hidden="true"></span>
+              <article class="event-card reveal-card">
+                <div class="event-meta">
+                  <span class="event-year">2022.10</span>
+                  <h3 class="event-name">ReAct</h3>
+                </div>
+                <p class="event-desc">边想边做，Agent 的循环第一次被写成公式。</p>
+              </article>
+            </li>
+
+            <li class="event-row event-right">
+              <span class="timeline-dot" aria-hidden="true"></span>
+              <article class="event-card reveal-card">
+                <div class="event-meta">
+                  <span class="event-year">2022.11.30</span>
+                  <h3 class="event-name">ChatGPT</h3>
+                </div>
+                <p class="event-desc">Agent 从论文里走出来，站到所有人面前。</p>
+              </article>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="chapter chapter-light" id="chapter-3" aria-labelledby="ch3-title">
+        <div class="container">
+          <header class="chapter-header reveal-fade">
+            <p class="chapter-span">2023–2024</p>
+            <h2 class="chapter-title" id="ch3-title">第三章 · 爆发</h2>
+            <p class="chapter-lead">引擎够强之后，Agent 开始自己给自己派活。</p>
+          </header>
+
+          <ol class="event-list">
+            <li class="event-row event-left">
+              <span class="timeline-dot" aria-hidden="true"></span>
+              <article class="event-card reveal-card">
+                <div class="event-meta">
+                  <span class="event-year">2023.03</span>
+                  <h3 class="event-name">GPT-4 与 AutoGPT</h3>
+                </div>
+                <p class="event-desc">足够强的引擎，和第一个自己给自己派活的 Agent。</p>
+              </article>
+            </li>
+
+            <li class="event-row event-right">
+              <span class="timeline-dot" aria-hidden="true"></span>
+              <article class="event-card reveal-card">
+                <div class="event-meta">
+                  <span class="event-year">2023.06</span>
+                  <h3 class="event-name">函数调用</h3>
+                </div>
+                <p class="event-desc">工具第一次有了标准接口。</p>
+              </article>
+            </li>
+
+            <li class="event-row event-left">
+              <span class="timeline-dot" aria-hidden="true"></span>
+              <article class="event-card reveal-card">
+                <div class="event-meta">
+                  <span class="event-year">2024.03</span>
+                  <h3 class="event-name">Devin</h3>
+                </div>
+                <p class="event-desc">第一个自称软件工程师的 Agent。</p>
+              </article>
+            </li>
+
+            <li class="event-row event-right">
+              <span class="timeline-dot" aria-hidden="true"></span>
+              <article class="event-card reveal-card">
+                <div class="event-meta">
+                  <span class="event-year">2024.11</span>
+                  <h3 class="event-name">MCP</h3>
+                </div>
+                <p class="event-desc">工具接入第一次有了通用协议。</p>
+              </article>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="chapter chapter-dark-alt" id="chapter-4" aria-labelledby="ch4-title">
+        <div class="container">
+          <header class="chapter-header reveal-fade">
+            <p class="chapter-span">2025–2026</p>
+            <h2 class="chapter-title" id="ch4-title">第四章 · 落地</h2>
+            <p class="chapter-lead">Agent 不再演示，开始上班。</p>
+          </header>
+
+          <ol class="event-list">
+            <li class="event-row event-left">
+              <span class="timeline-dot" aria-hidden="true"></span>
+              <article class="event-card reveal-card">
+                <div class="event-meta">
+                  <span class="event-year">2025</span>
+                  <h3 class="event-name">Operator、Manus 与 Computer Use</h3>
+                </div>
+                <p class="event-desc">Agent 开始真的替人操作电脑。</p>
+              </article>
+            </li>
+
+            <li class="event-row event-right">
+              <span class="timeline-dot" aria-hidden="true"></span>
+              <article class="event-card reveal-card">
+                <div class="event-meta">
+                  <span class="event-year">2026</span>
+                  <h3 class="event-name">进入生产</h3>
+                </div>
+                <p class="event-desc">Agent 成为基础设施，不再是新闻。</p>
+              </article>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="finale" id="finale" aria-labelledby="finale-title">
+        <div class="container finale-inner">
+          <span class="timeline-dot finale-dot" aria-hidden="true"></span>
+
+          <div class="snowflake-stage snowflake-stage-finale reveal-fade" aria-hidden="true">
+            <div class="snowflake-glow snowflake-glow-finale"></div>
+            <svg class="snowflake-svg snowflake-svg-finale" viewBox="0 0 240 240" width="248" height="248" aria-hidden="true" focusable="false">
+              <use href="#snowflake-symbol" />
             </svg>
           </div>
-        </div>
 
-        <div class="hero-footer">
-          <div class="hero-copy">
-            <p class="hero-eyebrow">Yukino</p>
-            <h1 class="hero-title" id="hero-title">冷静。精准。<br>无可替代。</h1>
-          </div>
+          <h2 class="finale-title reveal-fade" id="finale-title">最后，落到你面前。</h2>
+          <p class="finale-lead reveal-fade">七十年的历史，最后只为一件事：走到一个人面前。</p>
 
-          <div class="hero-cta">
-            <p class="hero-subtitle">你的个人 AI 助手。不止回答问题。</p>
-            <div class="hero-actions">
-              <a class="btn btn-primary" href="#highlights">了解功能 ↓</a>
-              <a class="btn btn-secondary" href="#specs">查看规格</a>
+          <article class="finale-card reveal-card">
+            <div class="event-meta finale-meta">
+              <span class="event-year finale-year">2026.10.09</span>
+              <h3 class="finale-name">Yukino</h3>
             </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-highlights" id="highlights" aria-labelledby="highlights-title">
-      <div class="container">
-        <div class="section-head reveal">
-          <h2 class="section-title" id="highlights-title">先刷重点。</h2>
-        </div>
-
-        <div class="highlight-stage reveal">
-          <article class="highlight-slide is-active" id="hl-panel-memory" role="tabpanel" aria-labelledby="hl-tab-memory">
-            <div class="highlight-overlay">
-              <h3 class="highlight-heading">记得你。</h3>
-              <p class="highlight-text">你说过的事，她都记得。偏好、决定、进行中的事，下次不用再说一遍。</p>
-            </div>
-            <div class="media-art art-memory" aria-hidden="true">
-              <div class="art-glass-layer art-layer-1"></div>
-              <div class="art-glass-layer art-layer-2"></div>
-              <div class="art-glass-layer art-layer-3"></div>
-            </div>
+            <p class="finale-desc">Muse 有了名字。冷静。精准。无可替代。</p>
           </article>
 
-          <article class="highlight-slide" id="hl-panel-action" role="tabpanel" aria-labelledby="hl-tab-action" hidden>
-            <div class="highlight-overlay">
-              <h3 class="highlight-heading">不止于说。</h3>
-              <p class="highlight-text">查资料、订行程、管日程、改网站、跑流程。能动手的事，不只动嘴。</p>
-            </div>
-            <div class="media-art art-action" aria-hidden="true">
-              <svg viewBox="0 0 640 240" class="art-svg" fill="none" focusable="false">
-                <defs>
-                  <linearGradient id="beam-grad" x1="40" y1="120" x2="600" y2="120" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.2" />
-                    <stop offset="50%" stop-color="#7dd3fc" stop-opacity="0.95" />
-                    <stop offset="100%" stop-color="#c4b5fd" stop-opacity="1" />
-                  </linearGradient>
-                </defs>
-                <line x1="60" y1="120" x2="580" y2="120" stroke="url(#beam-grad)" stroke-width="2" />
-                <circle cx="140" cy="120" r="10" fill="#000" stroke="#7dd3fc" stroke-width="2" />
-                <circle cx="320" cy="120" r="14" fill="#000" stroke="#a5b4fc" stroke-width="2" />
-                <circle cx="500" cy="120" r="22" fill="rgba(196,181,253,0.12)" stroke="#c4b5fd" stroke-width="2" />
-                <circle cx="500" cy="120" r="6" fill="#c4b5fd" />
-              </svg>
-            </div>
-          </article>
-
-          <article class="highlight-slide highlight-slide-photo" id="hl-panel-precision" role="tabpanel" aria-labelledby="hl-tab-precision" hidden>
-            <img
-              class="highlight-photo"
-              src="assets/highlight-precision.jpg"
-              alt=""
-              loading="lazy"
-              decoding="async"
-            >
-            <div class="highlight-overlay">
-              <h3 class="highlight-heading">快，而且准。</h3>
-              <p class="highlight-text">先给答案，再给依据。不绕弯子，不编造，不知道就直说不知道。</p>
-            </div>
-          </article>
-
-          <article class="highlight-slide" id="hl-panel-privacy" role="tabpanel" aria-labelledby="hl-tab-privacy" hidden>
-            <div class="highlight-overlay">
-              <h3 class="highlight-heading">你的数据只属于你。</h3>
-              <p class="highlight-text">记忆为你而存，不对外分享。不该说的，一个字也不会多说。</p>
-            </div>
-            <div class="media-art art-privacy" aria-hidden="true">
-              <svg viewBox="0 0 280 280" class="art-svg-square" fill="none" focusable="false">
-                <defs>
-                  <linearGradient id="shield-grad" x1="60" y1="40" x2="220" y2="240" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#7dd3fc" />
-                    <stop offset="100%" stop-color="#c4b5fd" />
-                  </linearGradient>
-                </defs>
-                <circle cx="140" cy="140" r="120" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
-                <circle cx="140" cy="140" r="90" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
-                <path d="M140 54L204 78V134C204 177 176 208 140 222C104 208 76 177 76 134V78L140 54Z" fill="rgba(255,255,255,0.03)" stroke="url(#shield-grad)" stroke-width="2" stroke-linejoin="round" />
-                <path d="M118 106L140 138L162 106M140 138V172" stroke="url(#shield-grad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </div>
-          </article>
+          <ul class="finale-lines reveal-fade">
+            <li>她记得你说过的事。</li>
+            <li>她把话说完，也把事办完。</li>
+            <li>她只属于一个人，不对外发售。</li>
+          </ul>
         </div>
-
-        <div class="highlight-controls reveal">
-          <div class="pill-tabs" role="tablist" aria-label="核心重点切换">
-            <button type="button" class="pill-tab is-active" role="tab" id="hl-tab-memory" aria-selected="true" aria-controls="hl-panel-memory" tabindex="0">记得你</button>
-            <button type="button" class="pill-tab" role="tab" id="hl-tab-action" aria-selected="false" aria-controls="hl-panel-action" tabindex="-1">不止于说</button>
-            <button type="button" class="pill-tab" role="tab" id="hl-tab-precision" aria-selected="false" aria-controls="hl-panel-precision" tabindex="-1">快，而且准</button>
-            <button type="button" class="pill-tab" role="tab" id="hl-tab-privacy" aria-selected="false" aria-controls="hl-panel-privacy" tabindex="-1">只属于你</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-manifesto" id="manifesto" aria-labelledby="manifesto-title">
-      <div class="container manifesto-shell reveal">
-        <h2 class="manifesto-title" id="manifesto-title">
-          <span class="dim">不是聊天机器人。</span><br>
-          <span>是每天和你一起把事情做完的人。</span>
-        </h2>
-        <p class="manifesto-body">
-          从一句话，到一份文件、一次预订、一座网站。<span>Yukino 把话说完，也把事办完。</span>
-        </p>
-      </div>
-    </section>
-
-    <section class="section section-design" id="design" aria-labelledby="design-title">
-      <div class="container">
-        <div class="section-head reveal">
-          <p class="section-eyebrow">设计</p>
-          <h2 class="section-title" id="design-title">设计，是克制。</h2>
-          <p class="section-lead">每一句话都先过三道关：是不是答案，是不是真的，是不是必要。多余的，一个字都不要。</p>
-        </div>
-
-        <div class="explorer-grid reveal">
-          <div class="explorer-list">
-            <div class="explorer-item is-open" data-visual="answer">
-              <button type="button" class="explorer-trigger" aria-expanded="true" aria-controls="exp-answer">
-                <span class="explorer-plus" aria-hidden="true"></span>
-                <span>先给答案</span>
-              </button>
-              <div class="explorer-content" id="exp-answer">
-                <p>第一句就是结论。省去寒暄、铺垫与无意义的复述。</p>
-              </div>
-            </div>
-
-            <div class="explorer-item" data-visual="evidence">
-              <button type="button" class="explorer-trigger" aria-expanded="false" aria-controls="exp-evidence">
-                <span class="explorer-plus" aria-hidden="true"></span>
-                <span>有依据才下判断</span>
-              </button>
-              <div class="explorer-content" id="exp-evidence" hidden>
-                <p>结论之后附核实依据。没有把握的事，直接说明未知，绝不编造。</p>
-              </div>
-            </div>
-
-            <div class="explorer-item" data-visual="stop">
-              <button type="button" class="explorer-trigger" aria-expanded="false" aria-controls="exp-stop">
-                <span class="explorer-plus" aria-hidden="true"></span>
-                <span>做完就停</span>
-              </button>
-              <div class="explorer-content" id="exp-stop" hidden>
-                <p>把交付做到干净利落，不画蛇添足，也不为了好听而迎合卖萌。</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="explorer-stage" aria-hidden="true">
-            <div class="explorer-visual is-active" data-stage="answer">
-              <div class="stage-ring stage-ring-1"></div>
-              <div class="stage-bar stage-bar-primary"></div>
-              <div class="stage-bar stage-bar-muted"></div>
-            </div>
-
-            <div class="explorer-visual" data-stage="evidence">
-              <div class="stage-ring stage-ring-2"></div>
-              <div class="stage-nodes">
-                <span></span>
-                <span></span>
-                <span></span>
-              </div>
-            </div>
-
-            <div class="explorer-visual" data-stage="stop">
-              <div class="stage-ring stage-ring-3"></div>
-              <div class="stage-dot-final"></div>
-            </div>
-          </div>
-        </div>
-
-        <p class="design-footnote reveal">
-          名字与性格，致敬《我的青春恋爱物语果然有问题》里的雪之下雪乃。
-        </p>
-      </div>
-    </section>
-
-    <section class="section section-scenarios" id="scenarios" aria-labelledby="scenarios-title">
-      <div class="container">
-        <div class="gallery-header reveal">
-          <div>
-            <p class="section-eyebrow">日常场景</p>
-            <h2 class="section-title" id="scenarios-title">交给她。然后忙你的。</h2>
-          </div>
-          <div class="gallery-nav">
-            <button type="button" class="circle-btn" data-gallery-prev aria-label="上一项">‹</button>
-            <button type="button" class="circle-btn" data-gallery-next aria-label="下一项">›</button>
-          </div>
-        </div>
-
-        <div class="gallery-track reveal" id="scenario-track">
-          <article class="gallery-card">
-            <div class="gallery-media gallery-media-photo">
-              <img
-                class="gallery-photo"
-                src="assets/scene-planning.jpg"
-                alt=""
-                loading="lazy"
-                decoding="async"
-              >
-            </div>
-            <p class="gallery-caption"><strong>日程与行程。</strong>时间、偏好与冲突一次理顺，变更顺手同步。</p>
-          </article>
-
-          <article class="gallery-card">
-            <div class="gallery-media gallery-media-research" aria-hidden="true">
-              <div class="gm-shape gm-focus"></div>
-            </div>
-            <p class="gallery-caption"><strong>资料与判断。</strong>冗长信息去噪提炼，先给结论，再列核实依据。</p>
-          </article>
-
-          <article class="gallery-card">
-            <div class="gallery-media gallery-media-build" aria-hidden="true">
-              <div class="gm-shape gm-flow">
-                <span></span><span></span><span></span>
-              </div>
-            </div>
-            <p class="gallery-caption"><strong>网站与流程。</strong>从页面改动到提交流程，步步跟进直到落地。</p>
-          </article>
-
-          <article class="gallery-card">
-            <div class="gallery-media gallery-media-lang" aria-hidden="true">
-              <div class="gm-shape gm-lang">
-                <span>中</span><span>日</span><span>EN</span>
-              </div>
-            </div>
-            <p class="gallery-caption"><strong>多语协作。</strong>简体中文、日语、英语自然切换，分寸感始终一致。</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-performance" id="performance" aria-labelledby="performance-title">
-      <div class="container">
-        <div class="perf-head reveal">
-          <p class="section-eyebrow">性能</p>
-          <h2 class="perf-title" id="performance-title">Muse Spark 1.3</h2>
-          <p class="perf-subtitle">Yukino 背后的模型。</p>
-        </div>
-
-        <div class="chip-stage reveal" aria-hidden="true">
-          <div class="chip-ambient"></div>
-          <div class="chip-die">
-            <svg viewBox="0 0 64 64" width="52" height="52" fill="none" focusable="false">
-              <defs>
-                <linearGradient id="chip-grad" x1="12" y1="10" x2="52" y2="54" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#7dd3fc" />
-                  <stop offset="100%" stop-color="#c4b5fd" />
-                </linearGradient>
-              </defs>
-              <path d="M16 13L32 35L48 13M32 35V52" stroke="url(#chip-grad)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-            <span class="chip-label">Muse Spark 1.3</span>
-          </div>
-        </div>
-
-        <div class="perf-grid reveal">
-          <article class="perf-item">
-            <h3>理解</h3>
-            <p>读懂一句话真正的意思，包括没说出口的那一半。</p>
-          </article>
-          <article class="perf-item">
-            <h3>执行</h3>
-            <p>多步骤任务，一次交代，步步跟进，直到做完。</p>
-          </article>
-          <article class="perf-item">
-            <h3>语言</h3>
-            <p>简体中文、日语、英语，切换自如。</p>
-          </article>
-        </div>
-
-        <p class="perf-note reveal">模型信息以实际为准；不承诺未经验证的性能数字。</p>
-      </div>
-    </section>
-
-    <section class="section section-specs" id="specs" aria-labelledby="specs-title">
-      <div class="container">
-        <div class="specs-card reveal">
-          <h2 class="specs-title" id="specs-title">技术规格</h2>
-          <dl class="specs-list">
-            <div class="specs-row">
-              <dt>核心模型</dt>
-              <dd>Muse Spark 1.3</dd>
-            </div>
-            <div class="specs-row">
-              <dt>定位</dt>
-              <dd>个人专属 AI 助手</dd>
-            </div>
-            <div class="specs-row">
-              <dt>语言</dt>
-              <dd>简体中文、日语、英语</dd>
-            </div>
-            <div class="specs-row">
-              <dt>风格</dt>
-              <dd>冷静、精准、克制；先给答案，再给依据</dd>
-            </div>
-            <div class="specs-row">
-              <dt>隐私</dt>
-              <dd>记忆专属留存，不对外分享；零追踪脚本</dd>
-            </div>
-            <div class="specs-row">
-              <dt>发售</dt>
-              <dd>非卖品，仅属于一个人</dd>
-            </div>
-          </dl>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-private" id="private" aria-labelledby="private-title">
-      <div class="container private-shell reveal">
-        <h2 class="private-title" id="private-title">Yukino 不对外发售。</h2>
-        <p class="private-body">她只属于一个人。不量产，不复制，不将就。</p>
-      </div>
-    </section>
+      </section>
+    </div>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>Yukino</span>
+      <span>Yukino <span aria-hidden="true">❄️</span></span>
       <span class="footer-sep" aria-hidden="true">/</span>
       <span>yukin0.ggff.net</span>
       <span class="footer-sep" aria-hidden="true">/</span>
