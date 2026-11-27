@@ -3,150 +3,85 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="从 1956 年达特茅斯的一间教室，到 2026 年 Muse 里的一位助手。这是一部 Agent 的诞生史。">
-  <meta name="theme-color" content="#05060a">
-  <title>Yukino — Agent 编年史</title>
+  <meta name="description" content="从 1956 年达特茅斯的一间教室，到 2026 年 Muse 里的一位助手。50 页无缝衔接交互演示：Agent 诞生史。">
+  <meta name="theme-color" content="#000000">
+  <title>Yukino — Agent 诞生史</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%237dd3fc'/%3E%3Cstop offset='100%25' stop-color='%23c4b5fd'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Cg stroke='url(%23g)' stroke-width='3' stroke-linecap='round' fill='none'%3E%3Cline x1='32' y1='10' x2='32' y2='54'/%3E%3Cline x1='13' y1='21' x2='51' y2='43'/%3E%3Cline x1='51' y1='21' x2='13' y2='43'/%3E%3C/g%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=20261127b">
-  <script src="content.js?v=20261127b" defer></script>
-  <script src="script.js?v=20261127b" defer></script>
+  <link rel="stylesheet" href="styles.css?v=20261127-ppt50">
+  <script src="slides.js?v=20261127-ppt50" defer></script>
+  <script src="script.js?v=20261127-ppt50" defer></script>
 </head>
-<body>
-  <div class="stage-backdrop" aria-hidden="true">
-    <div class="backdrop-orb orb-1"></div>
-    <div class="backdrop-orb orb-2"></div>
-  </div>
+<body class="theme-dark">
+  <canvas id="bg-canvas" class="bg-canvas" aria-hidden="true"></canvas>
 
-  <header class="hud-header">
-    <div class="hud-left">
-      <button type="button" class="hud-brand" id="btn-home" aria-label="返回封面">
+  <header class="deck-top">
+    <div class="top-left">
+      <button type="button" class="brand-btn" id="btn-home" aria-label="回到第 1 页">
         <span aria-hidden="true">❄️</span>
         <span>Yukino</span>
       </button>
-      <span class="hud-divider" aria-hidden="true"></span>
-      <span class="hud-status" id="hud-status">00 / 09 · 序幕</span>
+      <span class="top-sep" aria-hidden="true"></span>
+      <span class="top-act" id="top-act">序幕</span>
+      <span class="top-era" id="top-era">1956 — 2026</span>
     </div>
 
-    <div class="hud-right">
-      <button type="button" class="hud-btn" id="btn-toc" aria-expanded="false" aria-controls="toc-drawer">
-        <span>目录</span>
+    <div class="top-right">
+      <button type="button" class="ctrl-chip" id="btn-autoplay" aria-pressed="false" title="自动放映 (A)">
+        <span id="autoplay-label">自动放映</span>
       </button>
 
-      <button type="button" class="hud-btn hud-audio" id="btn-audio" aria-pressed="false" aria-label="开启或关闭背景音乐">
-        <span class="audio-bars" aria-hidden="true">
+      <button type="button" class="ctrl-chip" id="btn-grid" aria-expanded="false" aria-controls="overview-modal" title="50 页总览 (G)">
+        <span>总览</span>
+      </button>
+
+      <button type="button" class="ctrl-chip ctrl-audio" id="btn-audio" aria-pressed="false" title="背景原声 (M)">
+        <span class="eq-bars" aria-hidden="true">
           <span></span><span></span><span></span><span></span>
         </span>
-        <span id="audio-label">原声：关</span>
+        <span id="audio-label">原声</span>
       </button>
+
+      <button type="button" class="ctrl-chip ctrl-icon-only" id="btn-fullscreen" aria-label="全屏放映" title="全屏 (F)">⛶</button>
     </div>
   </header>
 
-  <aside class="toc-drawer" id="toc-drawer" hidden aria-label="典籍目录">
-    <div class="toc-panel">
-      <div class="toc-head">
-        <h2>Agent 编年史 · 目录</h2>
-        <button type="button" class="toc-close" id="btn-toc-close" aria-label="关闭目录">×</button>
-      </div>
-      <ol class="toc-list" id="toc-list"></ol>
-    </div>
-  </aside>
+  <main class="deck-viewport" id="deck-viewport" aria-live="polite">
+    <button type="button" class="edge-arrow edge-prev" id="edge-prev" aria-label="上一页">‹</button>
+    <button type="button" class="edge-arrow edge-next" id="edge-next" aria-label="下一页">›</button>
 
-  <main class="book-stage">
-    <div class="book-shell" id="book-shell">
-      <div class="book-thickness book-thickness-left" aria-hidden="true"></div>
-      <div class="book-thickness book-thickness-right" aria-hidden="true"></div>
-
-      <div class="book-spread" id="book-spread">
-        <section class="book-page page-left" aria-label="交互动画演示舞台">
-          <div class="page-spine-shadow shadow-left" aria-hidden="true"></div>
-
-          <div class="stage-top-bar">
-            <span class="era-pill" id="left-era">1956 — 2026</span>
-            <span class="page-num" id="left-page-num">P.01</span>
-          </div>
-
-          <div class="demo-viewport" id="demo-viewport">
-            <canvas id="demo-canvas" class="demo-canvas"></canvas>
-            <div class="demo-overlay" id="demo-overlay"></div>
-          </div>
-
-          <div class="demo-footer">
-            <div class="demo-info">
-              <div class="demo-title" id="demo-title">时空星盘 · 七十年序幕</div>
-              <p class="demo-hint" id="demo-hint">移动指针感受空间景深，点击右下角翻开典籍</p>
-            </div>
-            <div class="demo-controls" id="demo-controls"></div>
-          </div>
-
-          <button type="button" class="corner-turn corner-prev" id="corner-prev" aria-label="翻至上一页" title="上一页"></button>
-        </section>
-
-        <div class="book-spine" aria-hidden="true"></div>
-
-        <section class="book-page page-right" aria-label="典籍正文阅读区">
-          <div class="page-spine-shadow shadow-right" aria-hidden="true"></div>
-
-          <div class="reading-header">
-            <span class="chapter-kicker" id="right-chapter">序幕</span>
-            <span class="reading-meta">
-              <span id="right-readtime">导读</span>
-              <span aria-hidden="true">·</span>
-              <span id="right-page-num">P.02</span>
-            </span>
-          </div>
-
-          <div class="reading-scroll" id="reading-scroll" tabindex="0">
-            <header class="article-head">
-              <h1 class="article-title" id="article-title">七十年，只为走到你面前。</h1>
-              <p class="article-subtitle" id="article-subtitle"></p>
-            </header>
-
-            <div class="article-body" id="article-body"></div>
-
-            <div class="article-end-cta" id="article-end-cta"></div>
-          </div>
-
-          <div class="reading-progress-track" aria-hidden="true">
-            <div class="reading-progress-fill" id="reading-progress-fill"></div>
-          </div>
-
-          <button type="button" class="corner-turn corner-next" id="corner-next" aria-label="翻至下一页" title="下一页"></button>
-        </section>
-
-        <div class="flip-layer" id="flip-layer" aria-hidden="true">
-          <div class="flip-leaf" id="flip-leaf">
-            <div class="flip-face flip-front">
-              <div class="flip-sheen"></div>
-            </div>
-            <div class="flip-face flip-back">
-              <div class="flip-sheen"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <nav class="book-controls" aria-label="翻页控制">
-      <button type="button" class="nav-pill" id="btn-prev" disabled>
-        <span aria-hidden="true">←</span>
-        <span>上一页</span>
-      </button>
-
-      <div class="spread-dots" id="spread-dots" role="tablist" aria-label="章节页码"></div>
-
-      <button type="button" class="nav-pill nav-pill-primary" id="btn-next">
-        <span id="btn-next-label">翻开典籍</span>
-        <span aria-hidden="true">→</span>
-      </button>
-    </nav>
+    <div class="slide-stage" id="slide-stage"></div>
   </main>
 
-  <footer class="site-footer">
-    <span>Yukino <span aria-hidden="true">❄️</span></span>
-    <span class="footer-sep" aria-hidden="true">/</span>
-    <span>yukin0.ggff.net</span>
-    <span class="footer-sep" aria-hidden="true">/</span>
-    <span>© 2026 Yukino</span>
+  <footer class="deck-dock">
+    <div class="progress-rail" id="progress-rail" role="slider" aria-label="幻灯片进度" aria-valuemin="1" aria-valuemax="50" aria-valuenow="1" tabindex="0">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <div class="dock-bar">
+      <div class="dock-meta">
+        <span class="dock-counter" id="dock-counter">01 / 50</span>
+        <span class="dock-hint">方向键 · 滚轮 · 滑动翻页</span>
+      </div>
+
+      <div class="dock-actions">
+        <button type="button" class="dock-btn" id="btn-prev" aria-label="上一页">← 上一页</button>
+        <button type="button" class="dock-btn dock-btn-primary" id="btn-next" aria-label="下一页">
+          <span id="btn-next-text">开始放映</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
   </footer>
+
+  <section class="overview-modal" id="overview-modal" hidden aria-label="50 页幻灯片总览">
+    <div class="overview-head">
+      <div>
+        <h2>Agent 诞生史 · 全部 50 页总览</h2>
+        <p>点击任意一页无缝跳转，按 Esc 返回放映</p>
+      </div>
+      <button type="button" class="overview-close" id="btn-grid-close" aria-label="关闭总览">×</button>
+    </div>
+    <div class="overview-grid" id="overview-grid"></div>
+  </section>
 </body>
 </html>
