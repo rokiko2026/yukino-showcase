@@ -4,516 +4,149 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="从 1956 年达特茅斯的一间教室，到 2026 年 Muse 里的一位助手。这是一部 Agent 的诞生史。">
-  <meta name="theme-color" content="#000000">
-  <title>Yukino</title>
+  <meta name="theme-color" content="#05060a">
+  <title>Yukino — Agent 编年史</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%237dd3fc'/%3E%3Cstop offset='100%25' stop-color='%23c4b5fd'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Cg stroke='url(%23g)' stroke-width='3' stroke-linecap='round' fill='none'%3E%3Cline x1='32' y1='10' x2='32' y2='54'/%3E%3Cline x1='13' y1='21' x2='51' y2='43'/%3E%3Cline x1='51' y1='21' x2='13' y2='43'/%3E%3C/g%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
+  <script src="content.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
-  <canvas id="epoch-canvas" class="epoch-canvas" aria-hidden="true"></canvas>
-
-  <div class="read-progress" aria-hidden="true">
-    <div class="read-progress-bar" id="read-progress-bar"></div>
+  <div class="stage-backdrop" aria-hidden="true">
+    <div class="backdrop-orb orb-1"></div>
+    <div class="backdrop-orb orb-2"></div>
   </div>
 
-  <nav class="epoch-rail" aria-label="时间线章节导航">
-    <a class="epoch-rail-item is-active" href="#top" data-epoch-nav="0" aria-label="序幕">
-      <span class="epoch-rail-dot"></span>
-      <span class="epoch-rail-year">1956</span>
-    </a>
-    <a class="epoch-rail-item" href="#chapter-1" data-epoch-nav="1" aria-label="第一章 想法先行">
-      <span class="epoch-rail-dot"></span>
-      <span class="epoch-rail-year">1956–2016</span>
-    </a>
-    <a class="epoch-rail-item" href="#chapter-2" data-epoch-nav="2" aria-label="第二章 引擎">
-      <span class="epoch-rail-dot"></span>
-      <span class="epoch-rail-year">2017–2022</span>
-    </a>
-    <a class="epoch-rail-item" href="#chapter-3" data-epoch-nav="3" aria-label="第三章 爆发">
-      <span class="epoch-rail-dot"></span>
-      <span class="epoch-rail-year">2023–2024</span>
-    </a>
-    <a class="epoch-rail-item" href="#chapter-4" data-epoch-nav="4" aria-label="第四章 落地">
-      <span class="epoch-rail-dot"></span>
-      <span class="epoch-rail-year">2025–2026</span>
-    </a>
-    <a class="epoch-rail-item" href="#finale" data-epoch-nav="5" aria-label="收束 Yukino">
-      <span class="epoch-rail-dot"></span>
-      <span class="epoch-rail-year">2026.10.09</span>
-    </a>
-  </nav>
+  <header class="hud-header">
+    <div class="hud-left">
+      <button type="button" class="hud-brand" id="btn-home" aria-label="返回封面">
+        <span aria-hidden="true">❄️</span>
+        <span>Yukino</span>
+      </button>
+      <span class="hud-divider" aria-hidden="true"></span>
+      <span class="hud-status" id="hud-status">00 / 09 · 序幕</span>
+    </div>
 
-  <svg class="svg-defs" aria-hidden="true" focusable="false">
-    <defs>
-      <linearGradient id="snowflake-grad" x1="16" y1="16" x2="224" y2="224" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stop-color="#7dd3fc" />
-        <stop offset="48%" stop-color="#a5b4fc" />
-        <stop offset="100%" stop-color="#c4b5fd" />
-      </linearGradient>
-      <linearGradient id="snowflake-soft" x1="0" y1="0" x2="240" y2="240" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.55" />
-        <stop offset="100%" stop-color="#c4b5fd" stop-opacity="0.35" />
-      </linearGradient>
-      <g id="snowflake-branch">
-        <line x1="120" y1="120" x2="120" y2="16" stroke-width="2.1" />
-        <polyline points="108,42 120,29 132,42" stroke-width="1.8" />
-        <polyline points="97,70 120,49 143,70" stroke-width="2" />
-        <line x1="107" y1="60" x2="100" y2="52" stroke-width="1.3" opacity="0.8" />
-        <line x1="133" y1="60" x2="140" y2="52" stroke-width="1.3" opacity="0.8" />
-        <polyline points="107,93 120,81 133,93" stroke-width="1.6" />
-        <polygon points="120,7 124.5,16 120,24.5 115.5,16" fill="url(#snowflake-grad)" stroke="none" />
-      </g>
-      <symbol id="snowflake-symbol" viewBox="0 0 240 240">
-        <g stroke="url(#snowflake-grad)" stroke-linecap="round" stroke-linejoin="round" fill="none">
-          <use href="#snowflake-branch" />
-          <use href="#snowflake-branch" transform="rotate(60 120 120)" />
-          <use href="#snowflake-branch" transform="rotate(120 120 120)" />
-          <use href="#snowflake-branch" transform="rotate(180 120 120)" />
-          <use href="#snowflake-branch" transform="rotate(240 120 120)" />
-          <use href="#snowflake-branch" transform="rotate(300 120 120)" />
-          <polygon points="120,90 146,105 146,135 120,150 94,135 94,105" stroke-width="1.7" />
-          <polygon points="120,104 133.8,112 133.8,128 120,136 106.2,128 106.2,112" stroke="url(#snowflake-soft)" stroke-width="1.3" />
-          <circle cx="120" cy="120" r="3.6" fill="url(#snowflake-grad)" stroke="none" />
-        </g>
-      </symbol>
-    </defs>
-  </svg>
+    <div class="hud-right">
+      <button type="button" class="hud-btn" id="btn-toc" aria-expanded="false" aria-controls="toc-drawer">
+        <span>目录</span>
+      </button>
 
-  <main>
-    <section class="hero" id="top" data-epoch="0" data-theme="dark" aria-labelledby="hero-title">
-      <div class="hero-vignette" aria-hidden="true"></div>
-      <div class="container hero-inner">
-        <div class="celestial-stage celestial-hero" data-tilt aria-hidden="true">
-          <div class="celestial-halo"></div>
-          <div class="celestial-ring ring-outer"></div>
-          <div class="celestial-ring ring-mid"></div>
-          <div class="celestial-ring ring-inner"></div>
-          <svg class="snowflake-svg" viewBox="0 0 240 240" width="204" height="204" aria-hidden="true" focusable="false">
-            <use href="#snowflake-symbol" />
-          </svg>
-        </div>
+      <button type="button" class="hud-btn hud-audio" id="btn-audio" aria-pressed="false" aria-label="开启或关闭背景音乐">
+        <span class="audio-bars" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </span>
+        <span id="audio-label">原声：关</span>
+      </button>
+    </div>
+  </header>
 
-        <h1 class="hero-title" id="hero-title">
-          <span class="title-line">七十年，只为走到你面前。</span>
-        </h1>
-        <p class="hero-subtitle">从 1956 年达特茅斯的一间教室，到 2026 年 Muse 里的一位助手。这是一部 Agent 的诞生史。</p>
-
-        <a class="scroll-cue" href="#chapter-1" aria-label="向下滚动阅读时间线">
-          <span class="scroll-cue-line" aria-hidden="true"></span>
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true" focusable="false">
-            <path d="M12 4V19M6.5 13.5L12 19L17.5 13.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </a>
+  <aside class="toc-drawer" id="toc-drawer" hidden aria-label="典籍目录">
+    <div class="toc-panel">
+      <div class="toc-head">
+        <h2>Agent 编年史 · 目录</h2>
+        <button type="button" class="toc-close" id="btn-toc-close" aria-label="关闭目录">×</button>
       </div>
-    </section>
+      <ol class="toc-list" id="toc-list"></ol>
+    </div>
+  </aside>
 
-    <div class="timeline-shell" id="timeline">
-      <div class="timeline-axis" aria-hidden="true">
-        <div class="timeline-rail"></div>
-        <div class="timeline-progress" id="timeline-progress">
-          <span class="timeline-comet" id="timeline-comet"></span>
-        </div>
-      </div>
+  <main class="book-stage">
+    <div class="book-shell" id="book-shell">
+      <div class="book-thickness book-thickness-left" aria-hidden="true"></div>
+      <div class="book-thickness book-thickness-right" aria-hidden="true"></div>
 
-      <section class="chapter chapter-light" id="chapter-1" data-epoch="1" data-theme="light" aria-labelledby="ch1-title">
-        <div class="chapter-watermark" aria-hidden="true">1956–2016</div>
-        <div class="container">
-          <header class="chapter-header reveal-fade">
-            <p class="chapter-span">1956–2016</p>
-            <h2 class="chapter-title" id="ch1-title">第一章 · 想法先行</h2>
-            <div class="chapter-rule" aria-hidden="true"></div>
-            <p class="chapter-lead">引擎还没来，想法已经走了六十年。</p>
-          </header>
+      <div class="book-spread" id="book-spread">
+        <section class="book-page page-left" aria-label="交互动画演示舞台">
+          <div class="page-spine-shadow shadow-left" aria-hidden="true"></div>
 
-          <ol class="event-list">
-            <li class="event-row event-left">
-              <span class="timeline-dot" aria-hidden="true"><span class="dot-pulse"></span></span>
-              <article class="event-card reveal-card" data-spotlight>
-                <span class="card-ghost-year" aria-hidden="true">1956</span>
-                <div class="card-top">
-                  <div class="event-meta">
-                    <span class="event-year">1956</span>
-                    <h3 class="event-name">达特茅斯</h3>
-                  </div>
-                  <svg class="event-glyph" viewBox="0 0 28 28" width="24" height="24" fill="none" aria-hidden="true" focusable="false">
-                    <path d="M14 3V25M3 14H25M6.5 6.5L21.5 21.5M21.5 6.5L6.5 21.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
-                  </svg>
-                </div>
-                <p class="event-desc">人工智能这个名字，第一次被说出口。</p>
-              </article>
-            </li>
-
-            <li class="event-row event-right">
-              <span class="timeline-dot" aria-hidden="true"><span class="dot-pulse"></span></span>
-              <article class="event-card reveal-card" data-spotlight>
-                <span class="card-ghost-year" aria-hidden="true">1966</span>
-                <div class="card-top">
-                  <div class="event-meta">
-                    <span class="event-year">1966</span>
-                    <h3 class="event-name">ELIZA</h3>
-                  </div>
-                  <svg class="event-glyph" viewBox="0 0 28 28" width="24" height="24" fill="none" aria-hidden="true" focusable="false">
-                    <path d="M4 14H8L11 7L15 21L18 11L20.5 14H24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </div>
-                <p class="event-desc">第一次有人对着机器说话，觉得它在听。</p>
-              </article>
-            </li>
-
-            <li class="event-row event-left">
-              <span class="timeline-dot" aria-hidden="true"><span class="dot-pulse"></span></span>
-              <article class="event-card reveal-card" data-spotlight>
-                <span class="card-ghost-year" aria-hidden="true">1971</span>
-                <div class="card-top">
-                  <div class="event-meta">
-                    <span class="event-year">1971</span>
-                    <h3 class="event-name">Shakey</h3>
-                  </div>
-                  <svg class="event-glyph" viewBox="0 0 28 28" width="24" height="24" fill="none" aria-hidden="true" focusable="false">
-                    <polygon points="14,5 23,21 5,21" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
-                    <circle cx="14" cy="16" r="2.2" fill="currentColor" />
-                  </svg>
-                </div>
-                <p class="event-desc">感知、规划、行动，第一次闭环。</p>
-              </article>
-            </li>
-
-            <li class="event-row event-right">
-              <span class="timeline-dot" aria-hidden="true"><span class="dot-pulse"></span></span>
-              <article class="event-card reveal-card" data-spotlight>
-                <span class="card-ghost-year" aria-hidden="true">1980s</span>
-                <div class="card-top">
-                  <div class="event-meta">
-                    <span class="event-year">1980 年代</span>
-                    <h3 class="event-name">专家系统</h3>
-                  </div>
-                  <svg class="event-glyph" viewBox="0 0 28 28" width="24" height="24" fill="none" aria-hidden="true" focusable="false">
-                    <path d="M14 5V13M14 13L7 22M14 13L21 22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                    <circle cx="14" cy="5" r="2" fill="currentColor" />
-                    <circle cx="7" cy="22" r="2" stroke="currentColor" stroke-width="1.4" />
-                    <circle cx="21" cy="22" r="2" stroke="currentColor" stroke-width="1.4" />
-                  </svg>
-                </div>
-                <p class="event-desc">知识靠手写，路走进了死胡同。</p>
-              </article>
-            </li>
-
-            <li class="event-row event-left">
-              <span class="timeline-dot" aria-hidden="true"><span class="dot-pulse"></span></span>
-              <article class="event-card reveal-card" data-spotlight>
-                <span class="card-ghost-year" aria-hidden="true">1997</span>
-                <div class="card-top">
-                  <div class="event-meta">
-                    <span class="event-year">1997</span>
-                    <h3 class="event-name">深蓝</h3>
-                  </div>
-                  <svg class="event-glyph" viewBox="0 0 28 28" width="24" height="24" fill="none" aria-hidden="true" focusable="false">
-                    <rect x="5" y="5" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.4" />
-                    <path d="M14 5V23M5 14H23" stroke="currentColor" stroke-width="1.3" />
-                    <rect x="5" y="5" width="9" height="9" fill="currentColor" fill-opacity="0.22" />
-                    <rect x="14" y="14" width="9" height="9" fill="currentColor" fill-opacity="0.22" />
-                  </svg>
-                </div>
-                <p class="event-desc">赢了棋王，输了通用。</p>
-              </article>
-            </li>
-
-            <li class="event-row event-right">
-              <span class="timeline-dot" aria-hidden="true"><span class="dot-pulse"></span></span>
-              <article class="event-card reveal-card" data-spotlight>
-                <span class="card-ghost-year" aria-hidden="true">2016</span>
-                <div class="card-top">
-                  <div class="event-meta">
-                    <span class="event-year">2016</span>
-                    <h3 class="event-name">AlphaGo</h3>
-                  </div>
-                  <svg class="event-glyph" viewBox="0 0 28 28" width="24" height="24" fill="none" aria-hidden="true" focusable="false">
-                    <circle cx="10.5" cy="11" r="4.5" fill="currentColor" />
-                    <circle cx="18" cy="17.5" r="4.5" stroke="currentColor" stroke-width="1.5" />
-                  </svg>
-                </div>
-                <p class="event-desc">机器第一次在开放棋盘上，超越了人类的直觉。</p>
-              </article>
-            </li>
-          </ol>
-        </div>
-      </section>
-
-      <section class="chapter chapter-dark" id="chapter-2" data-epoch="2" data-theme="dark" aria-labelledby="ch2-title">
-        <div class="chapter-watermark" aria-hidden="true">2017–2022</div>
-        <div class="container">
-          <header class="chapter-header reveal-fade">
-            <p class="chapter-span">2017–2022</p>
-            <h2 class="chapter-title" id="ch2-title">第二章 · 引擎</h2>
-            <div class="chapter-rule" aria-hidden="true"></div>
-            <p class="chapter-lead">缺的从来不是想法，是引擎。</p>
-          </header>
-
-          <ol class="event-list">
-            <li class="event-row event-left">
-              <span class="timeline-dot" aria-hidden="true"><span class="dot-pulse"></span></span>
-              <article class="event-card reveal-card" data-spotlight>
-                <span class="card-ghost-year" aria-hidden="true">2017</span>
-                <div class="card-top">
-                  <div class="event-meta">
-                    <span class="event-year">2017</span>
-                    <h3 class="event-name">Transformer</h3>
-                  </div>
-                  <svg class="event-glyph" viewBox="0 0 28 28" width="24" height="24" fill="none" aria-hidden="true" focusable="false">
-                    <circle cx="6" cy="7" r="2" fill="currentColor" />
-                    <circle cx="6" cy="21" r="2" fill="currentColor" />
-                    <circle cx="22" cy="7" r="2" fill="currentColor" />
-                    <circle cx="22" cy="21" r="2" fill="currentColor" />
-                    <path d="M8 7H20M8 21H20M7.5 8.5L20.5 19.5M7.5 19.5L20.5 8.5" stroke="currentColor" stroke-width="1.3" opacity="0.85" />
-                  </svg>
-                </div>
-                <p class="event-desc">一篇论文，给了所有模型同一颗心脏。</p>
-              </article>
-            </li>
-
-            <li class="event-row event-right">
-              <span class="timeline-dot" aria-hidden="true"><span class="dot-pulse"></span></span>
-              <article class="event-card reveal-card" data-spotlight>
-                <span class="card-ghost-year" aria-hidden="true">2020</span>
-                <div class="card-top">
-                  <div class="event-meta">
-                    <span class="event-year">2020</span>
-                    <h3 class="event-name">GPT-3</h3>
-                  </div>
-                  <svg class="event-glyph" viewBox="0 0 28 28" width="24" height="24" fill="none" aria-hidden="true" focusable="false">
-                    <circle cx="14" cy="14" r="3.5" fill="currentColor" />
-                    <circle cx="14" cy="14" r="7.5" stroke="currentColor" stroke-width="1.3" opacity="0.7" />
-                    <circle cx="14" cy="14" r="11" stroke="currentColor" stroke-width="1.2" opacity="0.4" />
-                  </svg>
-                </div>
-                <p class="event-desc">不用训练，只用说话，就能让它做事。</p>
-              </article>
-            </li>
-
-            <li class="event-row event-left">
-              <span class="timeline-dot" aria-hidden="true"><span class="dot-pulse"></span></span>
-              <article class="event-card reveal-card" data-spotlight>
-                <span class="card-ghost-year" aria-hidden="true">2022</span>
-                <div class="card-top">
-                  <div class="event-meta">
-                    <span class="event-year">2022.10</span>
-                    <h3 class="event-name">ReAct</h3>
-                  </div>
-                  <svg class="event-glyph" viewBox="0 0 28 28" width="24" height="24" fill="none" aria-hidden="true" focusable="false">
-                    <path d="M19 8.5A8 8 0 1 0 22 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                    <polyline points="19,5 19,9 15,9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </div>
-                <p class="event-desc">边想边做，Agent 的循环第一次被写成公式。</p>
-              </article>
-            </li>
-
-            <li class="event-row event-right">
-              <span class="timeline-dot" aria-hidden="true"><span class="dot-pulse"></span></span>
-              <article class="event-card reveal-card" data-spotlight>
-                <span class="card-ghost-year" aria-hidden="true">2022</span>
-                <div class="card-top">
-                  <div class="event-meta">
-                    <span class="event-year">2022.11.30</span>
-                    <h3 class="event-name">ChatGPT</h3>
-                  </div>
-                  <svg class="event-glyph" viewBox="0 0 28 28" width="24" height="24" fill="none" aria-hidden="true" focusable="false">
-                    <path d="M6 7.5C6 6.1 7.1 5 8.5 5H19.5C20.9 5 22 6.1 22 7.5V16.5C22 17.9 20.9 19 19.5 19H12L7 23V19H8.5C7.1 19 6 17.9 6 16.5V7.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
-                  </svg>
-                </div>
-                <p class="event-desc">Agent 从论文里走出来，站到所有人面前。</p>
-              </article>
-            </li>
-          </ol>
-        </div>
-      </section>
-
-      <section class="chapter chapter-light" id="chapter-3" data-epoch="3" data-theme="light" aria-labelledby="ch3-title">
-        <div class="chapter-watermark" aria-hidden="true">2023–2024</div>
-        <div class="container">
-          <header class="chapter-header reveal-fade">
-            <p class="chapter-span">2023–2024</p>
-            <h2 class="chapter-title" id="ch3-title">第三章 · 爆发</h2>
-            <div class="chapter-rule" aria-hidden="true"></div>
-            <p class="chapter-lead">引擎够强之后，Agent 开始自己给自己派活。</p>
-          </header>
-
-          <ol class="event-list">
-            <li class="event-row event-left">
-              <span class="timeline-dot" aria-hidden="true"><span class="dot-pulse"></span></span>
-              <article class="event-card reveal-card" data-spotlight>
-                <span class="card-ghost-year" aria-hidden="true">2023</span>
-                <div class="card-top">
-                  <div class="event-meta">
-                    <span class="event-year">2023.03</span>
-                    <h3 class="event-name">GPT-4 与 AutoGPT</h3>
-                  </div>
-                  <svg class="event-glyph" viewBox="0 0 28 28" width="24" height="24" fill="none" aria-hidden="true" focusable="false">
-                    <polygon points="14,3.5 17,11 24.5,14 17,17 14,24.5 11,17 3.5,14 11,11" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
-                  </svg>
-                </div>
-                <p class="event-desc">足够强的引擎，和第一个自己给自己派活的 Agent。</p>
-              </article>
-            </li>
-
-            <li class="event-row event-right">
-              <span class="timeline-dot" aria-hidden="true"><span class="dot-pulse"></span></span>
-              <article class="event-card reveal-card" data-spotlight>
-                <span class="card-ghost-year" aria-hidden="true">2023</span>
-                <div class="card-top">
-                  <div class="event-meta">
-                    <span class="event-year">2023.06</span>
-                    <h3 class="event-name">函数调用</h3>
-                  </div>
-                  <svg class="event-glyph" viewBox="0 0 28 28" width="24" height="24" fill="none" aria-hidden="true" focusable="false">
-                    <path d="M10 7C8 7 8 9 8 11C8 12.8 7 14 5.5 14C7 14 8 15.2 8 17C8 19 8 21 10 21M18 7C20 7 20 9 20 11C20 12.8 21 14 22.5 14C21 14 20 15.2 20 17C20 19 20 21 18 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                  </svg>
-                </div>
-                <p class="event-desc">工具第一次有了标准接口。</p>
-              </article>
-            </li>
-
-            <li class="event-row event-left">
-              <span class="timeline-dot" aria-hidden="true"><span class="dot-pulse"></span></span>
-              <article class="event-card reveal-card" data-spotlight>
-                <span class="card-ghost-year" aria-hidden="true">2024</span>
-                <div class="card-top">
-                  <div class="event-meta">
-                    <span class="event-year">2024.03</span>
-                    <h3 class="event-name">Devin</h3>
-                  </div>
-                  <svg class="event-glyph" viewBox="0 0 28 28" width="24" height="24" fill="none" aria-hidden="true" focusable="false">
-                    <rect x="4" y="6" width="20" height="16" rx="3" stroke="currentColor" stroke-width="1.5" />
-                    <polyline points="9,12 12,14.5 9,17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                    <line x1="14.5" y1="17" x2="19" y2="17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                  </svg>
-                </div>
-                <p class="event-desc">第一个自称软件工程师的 Agent。</p>
-              </article>
-            </li>
-
-            <li class="event-row event-right">
-              <span class="timeline-dot" aria-hidden="true"><span class="dot-pulse"></span></span>
-              <article class="event-card reveal-card" data-spotlight>
-                <span class="card-ghost-year" aria-hidden="true">2024</span>
-                <div class="card-top">
-                  <div class="event-meta">
-                    <span class="event-year">2024.11</span>
-                    <h3 class="event-name">MCP</h3>
-                  </div>
-                  <svg class="event-glyph" viewBox="0 0 28 28" width="24" height="24" fill="none" aria-hidden="true" focusable="false">
-                    <circle cx="14" cy="14" r="3" fill="currentColor" />
-                    <circle cx="14" cy="5" r="2" stroke="currentColor" stroke-width="1.4" />
-                    <circle cx="22" cy="19" r="2" stroke="currentColor" stroke-width="1.4" />
-                    <circle cx="6" cy="19" r="2" stroke="currentColor" stroke-width="1.4" />
-                    <path d="M14 7V11M16.5 15.5L20.3 18M11.5 15.5L7.7 18" stroke="currentColor" stroke-width="1.4" />
-                  </svg>
-                </div>
-                <p class="event-desc">工具接入第一次有了通用协议。</p>
-              </article>
-            </li>
-          </ol>
-        </div>
-      </section>
-
-      <section class="chapter chapter-dark-alt" id="chapter-4" data-epoch="4" data-theme="dark" aria-labelledby="ch4-title">
-        <div class="chapter-watermark" aria-hidden="true">2025–2026</div>
-        <div class="container">
-          <header class="chapter-header reveal-fade">
-            <p class="chapter-span">2025–2026</p>
-            <h2 class="chapter-title" id="ch4-title">第四章 · 落地</h2>
-            <div class="chapter-rule" aria-hidden="true"></div>
-            <p class="chapter-lead">Agent 不再演示，开始上班。</p>
-          </header>
-
-          <ol class="event-list">
-            <li class="event-row event-left">
-              <span class="timeline-dot" aria-hidden="true"><span class="dot-pulse"></span></span>
-              <article class="event-card reveal-card" data-spotlight>
-                <span class="card-ghost-year" aria-hidden="true">2025</span>
-                <div class="card-top">
-                  <div class="event-meta">
-                    <span class="event-year">2025</span>
-                    <h3 class="event-name">Operator、Manus 与 Computer Use</h3>
-                  </div>
-                  <svg class="event-glyph" viewBox="0 0 28 28" width="24" height="24" fill="none" aria-hidden="true" focusable="false">
-                    <rect x="4" y="5" width="20" height="14" rx="2.5" stroke="currentColor" stroke-width="1.5" />
-                    <line x1="10" y1="23" x2="18" y2="23" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                    <path d="M12.5 9.5L17.5 12.5L14.8 13.5L13.8 16L12.5 9.5Z" fill="currentColor" />
-                  </svg>
-                </div>
-                <p class="event-desc">Agent 开始真的替人操作电脑。</p>
-              </article>
-            </li>
-
-            <li class="event-row event-right">
-              <span class="timeline-dot" aria-hidden="true"><span class="dot-pulse"></span></span>
-              <article class="event-card reveal-card" data-spotlight>
-                <span class="card-ghost-year" aria-hidden="true">2026</span>
-                <div class="card-top">
-                  <div class="event-meta">
-                    <span class="event-year">2026</span>
-                    <h3 class="event-name">进入生产</h3>
-                  </div>
-                  <svg class="event-glyph" viewBox="0 0 28 28" width="24" height="24" fill="none" aria-hidden="true" focusable="false">
-                    <rect x="5" y="15" width="4" height="8" rx="1" fill="currentColor" opacity="0.45" />
-                    <rect x="12" y="10" width="4" height="13" rx="1" fill="currentColor" opacity="0.72" />
-                    <rect x="19" y="5" width="4" height="18" rx="1" fill="currentColor" />
-                  </svg>
-                </div>
-                <p class="event-desc">Agent 成为基础设施，不再是新闻。</p>
-              </article>
-            </li>
-          </ol>
-        </div>
-      </section>
-
-      <section class="finale" id="finale" data-epoch="5" data-theme="dark" aria-labelledby="finale-title">
-        <div class="finale-beams" aria-hidden="true"></div>
-        <div class="container finale-inner">
-          <span class="timeline-dot finale-dot" aria-hidden="true"><span class="dot-pulse"></span></span>
-
-          <div class="celestial-stage celestial-finale reveal-fade" data-tilt aria-hidden="true">
-            <div class="celestial-halo celestial-halo-finale"></div>
-            <div class="celestial-ring ring-outer ring-finale-outer"></div>
-            <div class="celestial-ring ring-mid ring-finale-mid"></div>
-            <div class="celestial-ring ring-inner ring-finale-inner"></div>
-            <svg class="snowflake-svg snowflake-svg-finale" viewBox="0 0 240 240" width="280" height="280" aria-hidden="true" focusable="false">
-              <use href="#snowflake-symbol" />
-            </svg>
+          <div class="stage-top-bar">
+            <span class="era-pill" id="left-era">1956 — 2026</span>
+            <span class="page-num" id="left-page-num">P.01</span>
           </div>
 
-          <h2 class="finale-title reveal-fade" id="finale-title">最后，落到你面前。</h2>
-          <p class="finale-lead reveal-fade">七十年的历史，最后只为一件事：走到一个人面前。</p>
+          <div class="demo-viewport" id="demo-viewport">
+            <canvas id="demo-canvas" class="demo-canvas"></canvas>
+            <div class="demo-overlay" id="demo-overlay"></div>
+          </div>
 
-          <article class="finale-card reveal-card" data-spotlight>
-            <div class="finale-card-border" aria-hidden="true"></div>
-            <div class="event-meta finale-meta">
-              <span class="event-year finale-year">2026.10.09</span>
-              <h3 class="finale-name">Yukino</h3>
+          <div class="demo-footer">
+            <div class="demo-info">
+              <div class="demo-title" id="demo-title">时空星盘 · 七十年序幕</div>
+              <p class="demo-hint" id="demo-hint">移动指针感受空间景深，点击右下角翻开典籍</p>
             </div>
-            <p class="finale-desc">Muse 有了名字。冷静。精准。无可替代。</p>
-          </article>
+            <div class="demo-controls" id="demo-controls"></div>
+          </div>
 
-          <ul class="finale-lines reveal-fade">
-            <li>她记得你说过的事。</li>
-            <li>她把话说完，也把事办完。</li>
-            <li>她只属于一个人，不对外发售。</li>
-          </ul>
+          <button type="button" class="corner-turn corner-prev" id="corner-prev" aria-label="翻至上一页" title="上一页"></button>
+        </section>
+
+        <div class="book-spine" aria-hidden="true"></div>
+
+        <section class="book-page page-right" aria-label="典籍正文阅读区">
+          <div class="page-spine-shadow shadow-right" aria-hidden="true"></div>
+
+          <div class="reading-header">
+            <span class="chapter-kicker" id="right-chapter">序幕</span>
+            <span class="reading-meta">
+              <span id="right-readtime">导读</span>
+              <span aria-hidden="true">·</span>
+              <span id="right-page-num">P.02</span>
+            </span>
+          </div>
+
+          <div class="reading-scroll" id="reading-scroll" tabindex="0">
+            <header class="article-head">
+              <h1 class="article-title" id="article-title">七十年，只为走到你面前。</h1>
+              <p class="article-subtitle" id="article-subtitle"></p>
+            </header>
+
+            <div class="article-body" id="article-body"></div>
+
+            <div class="article-end-cta" id="article-end-cta"></div>
+          </div>
+
+          <div class="reading-progress-track" aria-hidden="true">
+            <div class="reading-progress-fill" id="reading-progress-fill"></div>
+          </div>
+
+          <button type="button" class="corner-turn corner-next" id="corner-next" aria-label="翻至下一页" title="下一页"></button>
+        </section>
+
+        <div class="flip-layer" id="flip-layer" aria-hidden="true">
+          <div class="flip-leaf" id="flip-leaf">
+            <div class="flip-face flip-front">
+              <div class="flip-sheen"></div>
+            </div>
+            <div class="flip-face flip-back">
+              <div class="flip-sheen"></div>
+            </div>
+          </div>
         </div>
-      </section>
+      </div>
     </div>
+
+    <nav class="book-controls" aria-label="翻页控制">
+      <button type="button" class="nav-pill" id="btn-prev" disabled>
+        <span aria-hidden="true">←</span>
+        <span>上一页</span>
+      </button>
+
+      <div class="spread-dots" id="spread-dots" role="tablist" aria-label="章节页码"></div>
+
+      <button type="button" class="nav-pill nav-pill-primary" id="btn-next">
+        <span id="btn-next-label">翻开典籍</span>
+        <span aria-hidden="true">→</span>
+      </button>
+    </nav>
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <span>Yukino <span aria-hidden="true">❄️</span></span>
-      <span class="footer-sep" aria-hidden="true">/</span>
-      <span>yukin0.ggff.net</span>
-      <span class="footer-sep" aria-hidden="true">/</span>
-      <span>© 2026 Yukino</span>
-    </div>
+    <span>Yukino <span aria-hidden="true">❄️</span></span>
+    <span class="footer-sep" aria-hidden="true">/</span>
+    <span>yukin0.ggff.net</span>
+    <span class="footer-sep" aria-hidden="true">/</span>
+    <span>© 2026 Yukino</span>
   </footer>
 </body>
 </html>
