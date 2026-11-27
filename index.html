@@ -14,14 +14,14 @@
   <header class="site-header" id="top">
     <nav class="nav-inner" aria-label="主导航">
       <a class="nav-brand" href="#hero">
-        <span class="nav-brand-mark" aria-hidden="true">❄️</span>
+        <span aria-hidden="true">❄️</span>
         <span>Yukino</span>
       </a>
 
       <ul class="nav-links" id="nav-menu">
-        <li><a href="#features">功能</a></li>
-        <li><a href="#scenarios">场景</a></li>
+        <li><a href="#highlights">重点</a></li>
         <li><a href="#design">设计</a></li>
+        <li><a href="#scenarios">场景</a></li>
         <li><a href="#performance">性能</a></li>
         <li><a href="#specs">规格</a></li>
       </ul>
@@ -41,21 +41,9 @@
 
   <main>
     <section class="section section-hero" id="hero" aria-labelledby="hero-title">
-      <div class="container hero-layout">
-        <p class="hero-eyebrow">Yukino</p>
-
-        <h1 class="hero-title" id="hero-title">
-          冷静。精准。<br>无可替代。
-        </h1>
-
-        <p class="hero-subtitle">你的个人 AI 助手。不止回答问题。</p>
-
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#features">了解功能 ↓</a>
-          <a class="btn btn-secondary" href="#specs">查看规格</a>
-        </div>
-
-        <div class="hero-stage" aria-hidden="true">
+      <div class="container hero-shell">
+        <div class="hero-canvas" aria-hidden="true">
+          <div class="hero-watermark">YUKINO</div>
           <div class="hero-glow"></div>
           <div class="hero-orbit hero-orbit-outer"></div>
           <div class="hero-orbit hero-orbit-inner"></div>
@@ -76,12 +64,10 @@
                   <stop offset="100%" stop-color="#c4b5fd" />
                 </linearGradient>
                 <g id="snowflake-arm">
-                  <line x1="120" y1="120" x2="120" y2="20" stroke-width="2.3" />
+                  <line x1="120" y1="120" x2="120" y2="20" stroke-width="2.2" />
                   <polyline points="107,47 120,34 133,47" stroke-width="2" />
-                  <polyline points="98,74 120,54 142,74" stroke-width="2.1" />
+                  <polyline points="98,74 120,54 142,74" stroke-width="2" />
                   <polyline points="108,95 120,84 132,95" stroke-width="1.6" />
-                  <line x1="108" y1="64" x2="101" y2="57" stroke-width="1.4" opacity="0.8" />
-                  <line x1="132" y1="64" x2="139" y2="57" stroke-width="1.4" opacity="0.8" />
                   <polygon points="120,10 124.5,19.5 120,27 115.5,19.5" fill="url(#snowflake-gradient)" stroke="none" />
                 </g>
               </defs>
@@ -92,463 +78,205 @@
                 <use href="#snowflake-arm" transform="rotate(180 120 120)" />
                 <use href="#snowflake-arm" transform="rotate(240 120 120)" />
                 <use href="#snowflake-arm" transform="rotate(300 120 120)" />
-                <polygon
-                  points="120,94 142.5,107 142.5,133 120,146 97.5,133 97.5,107"
-                  stroke-width="1.8"
-                />
-                <polygon
-                  points="120,108 130.4,114 130.4,126 120,132 109.6,126 109.6,114"
-                  stroke-width="1.4"
-                  opacity="0.85"
-                />
+                <polygon points="120,94 142.5,107 142.5,133 120,146 97.5,133 97.5,107" stroke-width="1.8" />
+                <polygon points="120,108 130.4,114 130.4,126 120,132 109.6,126 109.6,114" stroke-width="1.4" opacity="0.85" />
                 <circle cx="120" cy="120" r="3.6" fill="url(#snowflake-gradient)" stroke="none" />
               </g>
             </svg>
+          </div>
+        </div>
+
+        <div class="hero-footer">
+          <div class="hero-copy">
+            <p class="hero-eyebrow">Yukino</p>
+            <h1 class="hero-title" id="hero-title">冷静。精准。<br>无可替代。</h1>
+          </div>
+
+          <div class="hero-cta">
+            <p class="hero-subtitle">你的个人 AI 助手。不止回答问题。</p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#highlights">了解功能 ↓</a>
+              <a class="btn btn-secondary" href="#specs">查看规格</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-highlights" id="highlights" aria-labelledby="highlights-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2 class="section-title" id="highlights-title">先刷重点。</h2>
+        </div>
+
+        <div class="highlight-stage reveal">
+          <article class="highlight-slide is-active" id="hl-panel-memory" role="tabpanel" aria-labelledby="hl-tab-memory">
+            <div class="highlight-overlay">
+              <h3 class="highlight-heading">记得你。</h3>
+              <p class="highlight-text">你说过的事，她都记得。偏好、决定、进行中的事，下次不用再说一遍。</p>
+            </div>
+            <div class="media-art art-memory" aria-hidden="true">
+              <div class="art-glass-layer art-layer-1"></div>
+              <div class="art-glass-layer art-layer-2"></div>
+              <div class="art-glass-layer art-layer-3"></div>
+            </div>
+          </article>
+
+          <article class="highlight-slide" id="hl-panel-action" role="tabpanel" aria-labelledby="hl-tab-action" hidden>
+            <div class="highlight-overlay">
+              <h3 class="highlight-heading">不止于说。</h3>
+              <p class="highlight-text">查资料、订行程、管日程、改网站、跑流程。能动手的事，不只动嘴。</p>
+            </div>
+            <div class="media-art art-action" aria-hidden="true">
+              <svg viewBox="0 0 640 240" class="art-svg" fill="none" focusable="false">
+                <defs>
+                  <linearGradient id="beam-grad" x1="40" y1="120" x2="600" y2="120" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.2" />
+                    <stop offset="50%" stop-color="#7dd3fc" stop-opacity="0.95" />
+                    <stop offset="100%" stop-color="#c4b5fd" stop-opacity="1" />
+                  </linearGradient>
+                </defs>
+                <line x1="60" y1="120" x2="580" y2="120" stroke="url(#beam-grad)" stroke-width="2" />
+                <circle cx="140" cy="120" r="10" fill="#000" stroke="#7dd3fc" stroke-width="2" />
+                <circle cx="320" cy="120" r="14" fill="#000" stroke="#a5b4fc" stroke-width="2" />
+                <circle cx="500" cy="120" r="22" fill="rgba(196,181,253,0.12)" stroke="#c4b5fd" stroke-width="2" />
+                <circle cx="500" cy="120" r="6" fill="#c4b5fd" />
+              </svg>
+            </div>
+          </article>
+
+          <article class="highlight-slide" id="hl-panel-precision" role="tabpanel" aria-labelledby="hl-tab-precision" hidden>
+            <div class="highlight-overlay">
+              <h3 class="highlight-heading">快，而且准。</h3>
+              <p class="highlight-text">先给答案，再给依据。不绕弯子，不编造，不知道就直说不知道。</p>
+            </div>
+            <div class="media-art art-precision" aria-hidden="true">
+              <svg viewBox="0 0 640 240" class="art-svg" fill="none" focusable="false">
+                <defs>
+                  <linearGradient id="prism-grad" x1="220" y1="40" x2="420" y2="200" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#7dd3fc" />
+                    <stop offset="100%" stop-color="#c4b5fd" />
+                  </linearGradient>
+                </defs>
+                <line x1="40" y1="120" x2="275" y2="120" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" />
+                <polygon points="320,38 408,192 232,192" fill="rgba(255,255,255,0.03)" stroke="url(#prism-grad)" stroke-width="2" />
+                <line x1="365" y1="120" x2="600" y2="120" stroke="url(#prism-grad)" stroke-width="2.5" />
+                <circle cx="585" cy="120" r="5" fill="#7dd3fc" />
+              </svg>
+            </div>
+          </article>
+
+          <article class="highlight-slide" id="hl-panel-privacy" role="tabpanel" aria-labelledby="hl-tab-privacy" hidden>
+            <div class="highlight-overlay">
+              <h3 class="highlight-heading">你的数据只属于你。</h3>
+              <p class="highlight-text">记忆为你而存，不对外分享。不该说的，一个字也不会多说。</p>
+            </div>
+            <div class="media-art art-privacy" aria-hidden="true">
+              <svg viewBox="0 0 280 280" class="art-svg-square" fill="none" focusable="false">
+                <defs>
+                  <linearGradient id="shield-grad" x1="60" y1="40" x2="220" y2="240" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#7dd3fc" />
+                    <stop offset="100%" stop-color="#c4b5fd" />
+                  </linearGradient>
+                </defs>
+                <circle cx="140" cy="140" r="120" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+                <circle cx="140" cy="140" r="90" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
+                <path d="M140 54L204 78V134C204 177 176 208 140 222C104 208 76 177 76 134V78L140 54Z" fill="rgba(255,255,255,0.03)" stroke="url(#shield-grad)" stroke-width="2" stroke-linejoin="round" />
+                <g stroke="url(#shield-grad)" stroke-width="2" stroke-linecap="round">
+                  <line x1="140" y1="106" x2="140" y2="162" />
+                  <line x1="115.8" y1="120" x2="164.2" y2="148" />
+                  <line x1="164.2" y1="120" x2="115.8" y2="148" />
+                </g>
+              </svg>
+            </div>
+          </article>
+        </div>
+
+        <div class="highlight-controls reveal">
+          <div class="pill-tabs" role="tablist" aria-label="核心重点切换">
+            <button type="button" class="pill-tab is-active" role="tab" id="hl-tab-memory" aria-selected="true" aria-controls="hl-panel-memory" tabindex="0">记得你</button>
+            <button type="button" class="pill-tab" role="tab" id="hl-tab-action" aria-selected="false" aria-controls="hl-panel-action" tabindex="-1">不止于说</button>
+            <button type="button" class="pill-tab" role="tab" id="hl-tab-precision" aria-selected="false" aria-controls="hl-panel-precision" tabindex="-1">快，而且准</button>
+            <button type="button" class="pill-tab" role="tab" id="hl-tab-privacy" aria-selected="false" aria-controls="hl-panel-privacy" tabindex="-1">只属于你</button>
           </div>
         </div>
       </div>
     </section>
 
     <section class="section section-manifesto" id="manifesto" aria-labelledby="manifesto-title">
-      <div class="container manifesto-inner">
-        <div class="reveal">
-          <h2 class="manifesto-title" id="manifesto-title">
-            <span class="text-muted-lead">不是聊天机器人。</span><br>
-            <span>是每天和你一起把事情做完的人。</span>
-          </h2>
-          <p class="manifesto-body">
-            从一句话，到一份文件、一次预订、一座网站。<strong class="text-emphasis">Yukino 把话说完，也把事办完。</strong>
-          </p>
-        </div>
-
-        <div class="manifesto-pillars reveal">
-          <div class="pillar-item">
-            <h3 class="pillar-title">持续记忆</h3>
-            <p class="pillar-desc">上下文跨日延续，决定与偏好不必从头解释。</p>
-          </div>
-          <div class="pillar-item">
-            <h3 class="pillar-title">闭环执行</h3>
-            <p class="pillar-desc">从拆解任务到落地交付，把过程走完。</p>
-          </div>
-          <div class="pillar-item">
-            <h3 class="pillar-title">边界清晰</h3>
-            <p class="pillar-desc">知道什么该做，更知道什么不该说。</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-features" id="features" aria-labelledby="features-heading">
-      <div class="container">
-        <div class="section-intro reveal">
-          <p class="section-eyebrow">核心能力</p>
-          <h2 class="section-title" id="features-heading">话不多。事办妥。</h2>
-        </div>
-
-        <div class="bento-grid">
-          <article class="bento-card bento-wide bento-light reveal">
-            <div class="bento-copy">
-              <p class="bento-label">长期记忆</p>
-              <h3 class="bento-title">记得你</h3>
-              <p class="bento-body">你说过的事，她都记得。偏好、决定、进行中的事，下次不用再说一遍。</p>
-            </div>
-
-            <div class="bento-visual visual-memory" aria-hidden="true">
-              <div class="ui-memory-stack">
-                <div class="ui-memory-row">
-                  <span class="ui-dot ui-dot-accent"></span>
-                  <div class="ui-memory-text">
-                    <span class="ui-memory-key">表达偏好</span>
-                    <span class="ui-memory-val">先给结论，省略客套</span>
-                  </div>
-                </div>
-                <div class="ui-memory-row">
-                  <span class="ui-dot ui-dot-grad"></span>
-                  <div class="ui-memory-text">
-                    <span class="ui-memory-key">协作约定</span>
-                    <span class="ui-memory-val">重大变更先核对，再执行</span>
-                  </div>
-                </div>
-                <div class="ui-memory-row">
-                  <span class="ui-dot ui-dot-muted"></span>
-                  <div class="ui-memory-text">
-                    <span class="ui-memory-key">进行中的事</span>
-                    <span class="ui-memory-val">沿用上次决定，无需重复说明</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </article>
-
-          <article class="bento-card bento-narrow bento-dark reveal">
-            <div class="bento-copy">
-              <p class="bento-label bento-label-dark">表达准则</p>
-              <h3 class="bento-title">快，而且准</h3>
-              <p class="bento-body">先给答案，再给依据。不绕弯子，不编造，不知道就直说不知道。</p>
-            </div>
-
-            <div class="bento-visual visual-precision" aria-hidden="true">
-              <div class="ui-answer-card">
-                <div class="ui-answer-block ui-answer-primary">
-                  <span class="ui-chip ui-chip-blue">答案</span>
-                  <span class="ui-line ui-line-strong"></span>
-                  <span class="ui-line ui-line-medium"></span>
-                </div>
-                <div class="ui-answer-block">
-                  <span class="ui-chip">依据</span>
-                  <span class="ui-line ui-line-soft"></span>
-                  <span class="ui-line ui-line-short"></span>
-                </div>
-                <div class="ui-answer-foot">未经核实的信息，直接标明未知</div>
-              </div>
-            </div>
-          </article>
-
-          <article class="bento-card bento-narrow bento-light reveal">
-            <div class="bento-copy">
-              <p class="bento-label">隐私归属</p>
-              <h3 class="bento-title">你的数据只属于你</h3>
-              <p class="bento-body">记忆为你而存，不对外分享。不该说的，一个字也不会多说。</p>
-            </div>
-
-            <div class="bento-visual visual-privacy" aria-hidden="true">
-              <div class="privacy-emblem">
-                <svg viewBox="0 0 120 120" width="120" height="120" fill="none" focusable="false" aria-hidden="true">
-                  <defs>
-                    <linearGradient id="shield-grad" x1="20" y1="16" x2="100" y2="104" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stop-color="#7dd3fc" />
-                      <stop offset="100%" stop-color="#c4b5fd" />
-                    </linearGradient>
-                  </defs>
-                  <circle cx="60" cy="60" r="54" stroke="rgba(29,29,31,0.06)" stroke-width="1" />
-                  <circle cx="60" cy="60" r="40" stroke="rgba(29,29,31,0.09)" stroke-width="1" />
-                  <path
-                    d="M60 22L88 33V58C88 76.5 75.8 90.2 60 96C44.2 90.2 32 76.5 32 58V33L60 22Z"
-                    fill="#1d1d1f"
-                    stroke="url(#shield-grad)"
-                    stroke-width="2"
-                    stroke-linejoin="round"
-                  />
-                  <g stroke="url(#shield-grad)" stroke-width="2" stroke-linecap="round">
-                    <line x1="60" y1="44" x2="60" y2="72" />
-                    <line x1="47.9" y1="51" x2="72.1" y2="65" />
-                    <line x1="72.1" y1="51" x2="47.9" y2="65" />
-                  </g>
-                </svg>
-              </div>
-            </div>
-          </article>
-
-          <article class="bento-card bento-wide bento-light reveal">
-            <div class="bento-copy">
-              <p class="bento-label">端到端执行</p>
-              <h3 class="bento-title">不止于说</h3>
-              <p class="bento-body">查资料、订行程、管日程、改网站、跑流程。能动手的事，不只动嘴。</p>
-            </div>
-
-            <div class="bento-visual visual-workflow" aria-hidden="true">
-              <div class="ui-pipeline">
-                <div class="ui-step">
-                  <span class="ui-step-mark"></span>
-                  <span class="ui-step-name">理解意图</span>
-                </div>
-                <span class="ui-step-link"></span>
-                <div class="ui-step">
-                  <span class="ui-step-mark"></span>
-                  <span class="ui-step-name">检索核实</span>
-                </div>
-                <span class="ui-step-link"></span>
-                <div class="ui-step">
-                  <span class="ui-step-mark"></span>
-                  <span class="ui-step-name">动手执行</span>
-                </div>
-                <span class="ui-step-link"></span>
-                <div class="ui-step ui-step-done">
-                  <span class="ui-step-mark"></span>
-                  <span class="ui-step-name">交付验收</span>
-                </div>
-              </div>
-              <div class="ui-tag-row">
-                <span>查资料</span>
-                <span>订行程</span>
-                <span>管日程</span>
-                <span>改网站</span>
-                <span>跑流程</span>
-              </div>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-scenarios" id="scenarios" aria-labelledby="scenarios-title">
-      <div class="container">
-        <div class="section-intro section-intro-center reveal">
-          <p class="section-eyebrow">日常场景</p>
-          <h2 class="section-title" id="scenarios-title">交给她。然后忙你的。</h2>
-          <p class="section-lead">从一句随口交代，到一份可直接使用的结果。</p>
-        </div>
-
-        <div class="scenario-tabs-wrap reveal">
-          <div class="segmented-control" role="tablist" aria-label="Yukino 使用场景">
-            <button
-              type="button"
-              class="segment-btn is-active"
-              role="tab"
-              id="tab-planning"
-              aria-selected="true"
-              aria-controls="panel-planning"
-              tabindex="0"
-            >日程与行程</button>
-            <button
-              type="button"
-              class="segment-btn"
-              role="tab"
-              id="tab-research"
-              aria-selected="false"
-              aria-controls="panel-research"
-              tabindex="-1"
-            >资料与判断</button>
-            <button
-              type="button"
-              class="segment-btn"
-              role="tab"
-              id="tab-build"
-              aria-selected="false"
-              aria-controls="panel-build"
-              tabindex="-1"
-            >网站与流程</button>
-            <button
-              type="button"
-              class="segment-btn"
-              role="tab"
-              id="tab-language"
-              aria-selected="false"
-              aria-controls="panel-language"
-              tabindex="-1"
-            >多语协作</button>
-          </div>
-        </div>
-
-        <div class="scenario-stage reveal">
-          <div
-            class="scenario-panel is-active"
-            role="tabpanel"
-            id="panel-planning"
-            aria-labelledby="tab-planning"
-          >
-            <div class="scenario-copy">
-              <h3 class="scenario-heading">零碎安排，一次理顺。</h3>
-              <p class="scenario-desc">把时间、偏好和待办交出去。冲突提前标出，调整顺手同步，不用反复翻旧记录确认细节。</p>
-              <ul class="scenario-points">
-                <li>自动顾及既有偏好与固定时段</li>
-                <li>行程变动时联动核对前后衔接</li>
-                <li>重要节点只提醒真正需要你决定的事</li>
-              </ul>
-            </div>
-
-            <div class="scenario-preview" aria-hidden="true">
-              <div class="preview-window">
-                <div class="preview-bar">
-                  <span class="preview-title">Yukino · 日程整理</span>
-                  <span class="preview-status">已同步</span>
-                </div>
-                <div class="preview-prompt">把下周待办按轻重排好，留出不被打扰的专注时段。</div>
-                <div class="preview-response">
-                  <div class="preview-response-head">已排定优先级</div>
-                  <div class="preview-list">
-                    <div class="preview-list-item">
-                      <span class="preview-badge">优先</span>
-                      <span>核心交付项集中安排在上午完整时段</span>
-                    </div>
-                    <div class="preview-list-item">
-                      <span class="preview-badge">预留</span>
-                      <span>连续专注区间已锁定，零碎事项合并处理</span>
-                    </div>
-                    <div class="preview-list-item">
-                      <span class="preview-badge">提醒</span>
-                      <span>发现一处时间重叠，已列出可选替换方案</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div
-            class="scenario-panel"
-            role="tabpanel"
-            id="panel-research"
-            aria-labelledby="tab-research"
-            hidden
-          >
-            <div class="scenario-copy">
-              <h3 class="scenario-heading">去掉噪音，只留能做决定的部分。</h3>
-              <p class="scenario-desc">面对冗长资料、复杂选项和模糊说法，她先给清晰判断，再列核实依据，不确定的边界直接说明。</p>
-              <ul class="scenario-points">
-                <li>长文档直接提炼结论与关键分歧</li>
-                <li>多方案对照列出利弊与前提条件</li>
-                <li>缺乏依据时不臆测、不凑答案</li>
-              </ul>
-            </div>
-
-            <div class="scenario-preview" aria-hidden="true">
-              <div class="preview-window">
-                <div class="preview-bar">
-                  <span class="preview-title">Yukino · 方案研判</span>
-                  <span class="preview-status">已核实</span>
-                </div>
-                <div class="preview-prompt">对比这两种方案，直接说该选哪一个以及理由。</div>
-                <div class="preview-response">
-                  <div class="preview-response-head">结论：优先选择方案 A</div>
-                  <div class="preview-list">
-                    <div class="preview-list-item">
-                      <span class="preview-badge">依据</span>
-                      <span>结构更简洁，长期维护成本显著更低</span>
-                    </div>
-                    <div class="preview-list-item">
-                      <span class="preview-badge">代价</span>
-                      <span>前期扩展性相对克制，适合聚焦核心目标</span>
-                    </div>
-                    <div class="preview-list-item">
-                      <span class="preview-badge">边界</span>
-                      <span>外部依赖变动影响尚未证实，建议后续实测</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div
-            class="scenario-panel"
-            role="tabpanel"
-            id="panel-build"
-            aria-labelledby="tab-build"
-            hidden
-          >
-            <div class="scenario-copy">
-              <h3 class="scenario-heading">不止给建议，直接把改动落下去。</h3>
-              <p class="scenario-desc">从调整页面结构、核对细节到提交流程，一次交代、步步跟进，每一步清晰可验，做完就停。</p>
-              <ul class="scenario-points">
-                <li>严格遵循既有规范，不擅自加多余花活</li>
-                <li>修改前先核查影响范围，完成后做完整复核</li>
-                <li>交付结果干净利落，随时可追溯</li>
-              </ul>
-            </div>
-
-            <div class="scenario-preview" aria-hidden="true">
-              <div class="preview-window">
-                <div class="preview-bar">
-                  <span class="preview-title">Yukino · 任务执行</span>
-                  <span class="preview-status">已完成</span>
-                </div>
-                <div class="preview-prompt">按设计说明更新静态页面，核对无误后推送上线。</div>
-                <div class="preview-response">
-                  <div class="preview-response-head">执行完成</div>
-                  <div class="preview-list">
-                    <div class="preview-list-item">
-                      <span class="preview-badge">实现</span>
-                      <span>页面结构、样式与脚本已全部更新</span>
-                    </div>
-                    <div class="preview-list-item">
-                      <span class="preview-badge">核验</span>
-                      <span>文案、零外部依赖与隐私边界逐项通过</span>
-                    </div>
-                    <div class="preview-list-item">
-                      <span class="preview-badge">交付</span>
-                      <span>改动已提交并触发自动部署流程</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div
-            class="scenario-panel"
-            role="tabpanel"
-            id="panel-language"
-            aria-labelledby="tab-language"
-            hidden
-          >
-            <div class="scenario-copy">
-              <h3 class="scenario-heading">三种语言，同一份分寸感。</h3>
-              <p class="scenario-desc">简体中文、日语、英语自然切换。不是生硬字面翻译，而是按对应语境把意思说准、说得体。</p>
-              <ul class="scenario-points">
-                <li>精准拿捏正式、克制与简洁的表达尺度</li>
-                <li>跨语种阅读资料后直接用你的惯用语言总结</li>
-                <li>术语与语气前后一致，减少反复润色</li>
-              </ul>
-            </div>
-
-            <div class="scenario-preview" aria-hidden="true">
-              <div class="preview-window">
-                <div class="preview-bar">
-                  <span class="preview-title">Yukino · 多语对齐</span>
-                  <span class="preview-status">三语就绪</span>
-                </div>
-                <div class="preview-prompt">保持冷静克制的语气，同步输出中文、日语与英语版本。</div>
-                <div class="preview-response">
-                  <div class="preview-response-head">语境已对齐</div>
-                  <div class="preview-list">
-                    <div class="preview-list-item">
-                      <span class="preview-badge">中文</span>
-                      <span>结论优先，不留多余修饰。</span>
-                    </div>
-                    <div class="preview-list-item">
-                      <span class="preview-badge">日本語</span>
-                      <span>結論を先に。余計な言葉は省く。</span>
-                    </div>
-                    <div class="preview-list-item">
-                      <span class="preview-badge">English</span>
-                      <span>Answer first. Nothing unnecessary.</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+      <div class="container manifesto-shell reveal">
+        <h2 class="manifesto-title" id="manifesto-title">
+          <span class="dim">不是聊天机器人。</span><br>
+          <span>是每天和你一起把事情做完的人。</span>
+        </h2>
+        <p class="manifesto-body">
+          从一句话，到一份文件、一次预订、一座网站。<span>Yukino 把话说完，也把事办完。</span>
+        </p>
       </div>
     </section>
 
     <section class="section section-design" id="design" aria-labelledby="design-title">
-      <div class="container design-inner">
-        <div class="design-header reveal">
-          <p class="section-eyebrow section-eyebrow-dark">设计哲学</p>
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="section-eyebrow">设计</p>
           <h2 class="section-title" id="design-title">设计，是克制。</h2>
-          <p class="design-lead">
-            每一句话都先过三道关：是不是答案，是不是真的，是不是必要。多余的，一个字都不要。
-          </p>
+          <p class="section-lead">每一句话都先过三道关：是不是答案，是不是真的，是不是必要。多余的，一个字都不要。</p>
         </div>
 
-        <ul class="design-principles reveal">
-          <li>先给答案</li>
-          <li>有依据才下判断</li>
-          <li>做完就停</li>
-        </ul>
+        <div class="explorer-grid reveal">
+          <div class="explorer-list">
+            <div class="explorer-item is-open" data-visual="answer">
+              <button type="button" class="explorer-trigger" aria-expanded="true" aria-controls="exp-answer">
+                <span class="explorer-plus" aria-hidden="true"></span>
+                <span>先给答案</span>
+              </button>
+              <div class="explorer-content" id="exp-answer">
+                <p>第一句就是结论。省去寒暄、铺垫与无意义的复述。</p>
+              </div>
+            </div>
 
-        <div class="boundary-grid reveal">
-          <article class="boundary-card">
-            <h3 class="boundary-title boundary-title-do">她会做的</h3>
-            <ul class="boundary-list">
-              <li>直接给出清晰结论，省去客套与铺垫</li>
-              <li>记住长期偏好与进行中的事，减少重复沟通</li>
-              <li>将多步骤任务拆解清楚，一直跟进到完成</li>
-              <li>面对不确定性直接说明边界，而不是硬答</li>
-            </ul>
-          </article>
+            <div class="explorer-item" data-visual="evidence">
+              <button type="button" class="explorer-trigger" aria-expanded="false" aria-controls="exp-evidence">
+                <span class="explorer-plus" aria-hidden="true"></span>
+                <span>有依据才下判断</span>
+              </button>
+              <div class="explorer-content" id="exp-evidence" hidden>
+                <p>结论之后附核实依据。没有把握的事，直接说明未知，绝不编造。</p>
+              </div>
+            </div>
 
-          <article class="boundary-card">
-            <h3 class="boundary-title boundary-title-dont">她绝不做的</h3>
-            <ul class="boundary-list">
-              <li>不为了好听而迎合，不煽情、不卖萌、不敷衍</li>
-              <li>不编造事实、参数、来源或未经核实的结论</li>
-              <li>不把你的对话与记忆对外分享或另作他用</li>
-              <li>不在事情做完后画蛇添足，多余的话一句不说</li>
-            </ul>
-          </article>
+            <div class="explorer-item" data-visual="stop">
+              <button type="button" class="explorer-trigger" aria-expanded="false" aria-controls="exp-stop">
+                <span class="explorer-plus" aria-hidden="true"></span>
+                <span>做完就停</span>
+              </button>
+              <div class="explorer-content" id="exp-stop" hidden>
+                <p>把交付做到干净利落，不画蛇添足，也不为了好听而迎合卖萌。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="explorer-stage" aria-hidden="true">
+            <div class="explorer-visual is-active" data-stage="answer">
+              <div class="stage-ring stage-ring-1"></div>
+              <div class="stage-bar stage-bar-primary"></div>
+              <div class="stage-bar stage-bar-muted"></div>
+            </div>
+
+            <div class="explorer-visual" data-stage="evidence">
+              <div class="stage-ring stage-ring-2"></div>
+              <div class="stage-nodes">
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+            </div>
+
+            <div class="explorer-visual" data-stage="stop">
+              <div class="stage-ring stage-ring-3"></div>
+              <div class="stage-dot-final"></div>
+            </div>
+          </div>
         </div>
 
         <p class="design-footnote reveal">
@@ -557,135 +285,142 @@
       </div>
     </section>
 
+    <section class="section section-scenarios" id="scenarios" aria-labelledby="scenarios-title">
+      <div class="container">
+        <div class="gallery-header reveal">
+          <div>
+            <p class="section-eyebrow">日常场景</p>
+            <h2 class="section-title" id="scenarios-title">交给她。然后忙你的。</h2>
+          </div>
+          <div class="gallery-nav">
+            <button type="button" class="circle-btn" data-gallery-prev aria-label="上一项">‹</button>
+            <button type="button" class="circle-btn" data-gallery-next aria-label="下一项">›</button>
+          </div>
+        </div>
+
+        <div class="gallery-track reveal" id="scenario-track">
+          <article class="gallery-card">
+            <div class="gallery-media gallery-media-plan" aria-hidden="true">
+              <div class="gm-shape gm-bars">
+                <span></span><span></span><span></span>
+              </div>
+            </div>
+            <p class="gallery-caption"><strong>日程与行程。</strong>时间、偏好与冲突一次理顺，变更顺手同步。</p>
+          </article>
+
+          <article class="gallery-card">
+            <div class="gallery-media gallery-media-research" aria-hidden="true">
+              <div class="gm-shape gm-focus"></div>
+            </div>
+            <p class="gallery-caption"><strong>资料与判断。</strong>冗长信息去噪提炼，先给结论，再列核实依据。</p>
+          </article>
+
+          <article class="gallery-card">
+            <div class="gallery-media gallery-media-build" aria-hidden="true">
+              <div class="gm-shape gm-flow">
+                <span></span><span></span><span></span>
+              </div>
+            </div>
+            <p class="gallery-caption"><strong>网站与流程。</strong>从页面改动到提交流程，步步跟进直到落地。</p>
+          </article>
+
+          <article class="gallery-card">
+            <div class="gallery-media gallery-media-lang" aria-hidden="true">
+              <div class="gm-shape gm-lang">
+                <span>中</span><span>日</span><span>EN</span>
+              </div>
+            </div>
+            <p class="gallery-caption"><strong>多语协作。</strong>简体中文、日语、英语自然切换，分寸感始终一致。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <section class="section section-performance" id="performance" aria-labelledby="performance-title">
       <div class="container">
-        <div class="performance-header reveal">
-          <div class="chip-showcase" aria-hidden="true">
-            <div class="chip-die">
-              <svg class="chip-snowflake" viewBox="0 0 64 64" width="44" height="44" fill="none" focusable="false" aria-hidden="true">
-                <defs>
-                  <linearGradient id="chip-grad" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#7dd3fc" />
-                    <stop offset="100%" stop-color="#c4b5fd" />
-                  </linearGradient>
-                </defs>
-                <g stroke="url(#chip-grad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <line x1="32" y1="8" x2="32" y2="56" />
-                  <line x1="11.2" y1="20" x2="52.8" y2="44" />
-                  <line x1="52.8" y1="20" x2="11.2" y2="44" />
-                  <polygon points="32,23 39.8,27.5 39.8,36.5 32,41 24.2,36.5 24.2,27.5" stroke-width="1.6" />
-                </g>
-              </svg>
-              <span class="chip-name">Muse Spark</span>
-              <span class="chip-ver">1.3</span>
-            </div>
-          </div>
-
-          <h2 class="performance-title" id="performance-title">Muse Spark 1.3</h2>
-          <p class="performance-subtitle">Yukino 背后的模型。</p>
+        <div class="perf-head reveal">
+          <p class="section-eyebrow">性能</p>
+          <h2 class="perf-title" id="performance-title">Muse Spark 1.3</h2>
+          <p class="perf-subtitle">Yukino 背后的模型。</p>
         </div>
 
-        <div class="spec-grid">
-          <article class="spec-card reveal">
-            <div class="spec-icon" aria-hidden="true">
-              <svg viewBox="0 0 28 28" width="28" height="28" fill="none" focusable="false" aria-hidden="true">
-                <circle cx="14" cy="14" r="9.5" stroke="currentColor" stroke-width="1.6" />
-                <circle cx="14" cy="14" r="3.5" stroke="currentColor" stroke-width="1.6" />
-              </svg>
-            </div>
-            <h3 class="spec-title">理解</h3>
-            <p class="spec-body">读懂一句话真正的意思，包括没说出口的那一半。</p>
-          </article>
+        <div class="chip-stage reveal" aria-hidden="true">
+          <div class="chip-ambient"></div>
+          <div class="chip-die">
+            <svg viewBox="0 0 64 64" width="48" height="48" fill="none" focusable="false">
+              <defs>
+                <linearGradient id="chip-grad" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#7dd3fc" />
+                  <stop offset="100%" stop-color="#c4b5fd" />
+                </linearGradient>
+              </defs>
+              <g stroke="url(#chip-grad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="32" y1="8" x2="32" y2="56" />
+                <line x1="11.2" y1="20" x2="52.8" y2="44" />
+                <line x1="52.8" y1="20" x2="11.2" y2="44" />
+                <polygon points="32,23 39.8,27.5 39.8,36.5 32,41 24.2,36.5 24.2,27.5" stroke-width="1.6" />
+              </g>
+            </svg>
+            <span class="chip-label">Muse Spark 1.3</span>
+          </div>
+        </div>
 
-          <article class="spec-card reveal">
-            <div class="spec-icon" aria-hidden="true">
-              <svg viewBox="0 0 28 28" width="28" height="28" fill="none" focusable="false" aria-hidden="true">
-                <path d="M6 14H22M16 8L22 14L16 20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </div>
-            <h3 class="spec-title">执行</h3>
-            <p class="spec-body">多步骤任务，一次交代，步步跟进，直到做完。</p>
+        <div class="perf-grid reveal">
+          <article class="perf-item">
+            <h3>理解</h3>
+            <p>读懂一句话真正的意思，包括没说出口的那一半。</p>
           </article>
-
-          <article class="spec-card reveal">
-            <div class="spec-icon" aria-hidden="true">
-              <svg viewBox="0 0 28 28" width="28" height="28" fill="none" focusable="false" aria-hidden="true">
-                <circle cx="14" cy="14" r="9.5" stroke="currentColor" stroke-width="1.6" />
-                <ellipse cx="14" cy="14" rx="4.5" ry="9.5" stroke="currentColor" stroke-width="1.4" />
-                <line x1="5" y1="14" x2="23" y2="14" stroke="currentColor" stroke-width="1.4" />
-              </svg>
-            </div>
-            <h3 class="spec-title">语言</h3>
-            <p class="spec-body">简体中文、日语、英语，切换自如。</p>
+          <article class="perf-item">
+            <h3>执行</h3>
+            <p>多步骤任务，一次交代，步步跟进，直到做完。</p>
+          </article>
+          <article class="perf-item">
+            <h3>语言</h3>
+            <p>简体中文、日语、英语，切换自如。</p>
           </article>
         </div>
 
-        <div class="tech-specs reveal" id="specs">
-          <div class="tech-specs-head">
-            <h3 class="tech-specs-title">技术规格</h3>
-            <p class="tech-specs-sub">只列事实与能力边界，不写未经验证的数字。</p>
-          </div>
+        <p class="perf-note reveal">模型信息以实际为准；不承诺未经验证的性能数字。</p>
+      </div>
+    </section>
 
+    <section class="section section-specs" id="specs" aria-labelledby="specs-title">
+      <div class="container">
+        <div class="specs-card reveal">
+          <h2 class="specs-title" id="specs-title">技术规格</h2>
           <dl class="specs-list">
             <div class="specs-row">
               <dt>核心模型</dt>
               <dd>Muse Spark 1.3</dd>
             </div>
             <div class="specs-row">
-              <dt>产品定位</dt>
-              <dd>个人专属 AI 助手，兼顾日常沟通与多步骤任务执行</dd>
+              <dt>定位</dt>
+              <dd>个人专属 AI 助手</dd>
             </div>
             <div class="specs-row">
-              <dt>记忆机制</dt>
-              <dd>长期保存偏好、决定与进行中的事项，仅服务于个人上下文</dd>
+              <dt>语言</dt>
+              <dd>简体中文、日语、英语</dd>
             </div>
             <div class="specs-row">
-              <dt>执行范围</dt>
-              <dd>资料检索与核实、行程与日程管理、文档处理、静态站点维护与常规流程执行</dd>
+              <dt>风格</dt>
+              <dd>冷静、精准、克制；先给答案，再给依据</dd>
             </div>
             <div class="specs-row">
-              <dt>语言能力</dt>
-              <dd>简体中文、日语、英语自然切换与语境对齐</dd>
+              <dt>隐私</dt>
+              <dd>记忆专属留存，不对外分享；零追踪脚本</dd>
             </div>
             <div class="specs-row">
-              <dt>表达原则</dt>
-              <dd>先给答案，再给依据；冷静、精准、克制；未知即明言未知</dd>
-            </div>
-            <div class="specs-row">
-              <dt>隐私与归属</dt>
-              <dd>记忆专属留存，不对外分享；展示页零外部请求、零第三方追踪脚本</dd>
-            </div>
-            <div class="specs-row">
-              <dt>发售状态</dt>
-              <dd>非卖品，不对外发售，不量产，不复制</dd>
+              <dt>发售</dt>
+              <dd>非卖品，仅属于一个人</dd>
             </div>
           </dl>
         </div>
-
-        <p class="performance-note reveal">
-          模型信息以实际为准；不承诺未经验证的性能数字。
-        </p>
       </div>
     </section>
 
     <section class="section section-private" id="private" aria-labelledby="private-title">
-      <div class="container private-inner reveal">
-        <div class="private-mark" aria-hidden="true">
-          <svg viewBox="0 0 40 40" width="36" height="36" fill="none" focusable="false" aria-hidden="true">
-            <defs>
-              <linearGradient id="end-grad" x1="6" y1="6" x2="34" y2="34" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#7dd3fc" />
-                <stop offset="100%" stop-color="#c4b5fd" />
-              </linearGradient>
-            </defs>
-            <g stroke="url(#end-grad)" stroke-width="2" stroke-linecap="round">
-              <line x1="20" y1="4" x2="20" y2="36" />
-              <line x1="6.1" y1="12" x2="33.9" y2="28" />
-              <line x1="33.9" y1="12" x2="6.1" y2="28" />
-            </g>
-          </svg>
-        </div>
-        <h2 class="section-title" id="private-title">Yukino 不对外发售。</h2>
+      <div class="container private-shell reveal">
+        <h2 class="private-title" id="private-title">Yukino 不对外发售。</h2>
         <p class="private-body">她只属于一个人。不量产，不复制，不将就。</p>
       </div>
     </section>

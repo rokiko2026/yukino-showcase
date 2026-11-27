@@ -33,57 +33,98 @@
     });
 
     const desktopMedia = window.matchMedia('(min-width: 769px)');
-    const handleResize = (e) => {
-      if (e.matches) closeMenu();
-    };
     if (typeof desktopMedia.addEventListener === 'function') {
-      desktopMedia.addEventListener('change', handleResize);
+      desktopMedia.addEventListener('change', (e) => {
+        if (e.matches) closeMenu();
+      });
     }
   }
 
-  /* Segmented scenario tabs with full keyboard navigation */
-  const tabList = document.querySelector('[role="tablist"]');
-  if (tabList) {
-    const tabs = Array.from(tabList.querySelectorAll('[role="tab"]'));
-    const panels = tabs
+  /* Highlights pill tab carousel */
+  const highlightTabs = Array.from(document.querySelectorAll('.pill-tab'));
+  if (highlightTabs.length > 0) {
+    const highlightPanels = highlightTabs
       .map((tab) => document.getElementById(tab.getAttribute('aria-controls') || ''))
       .filter(Boolean);
 
-    const activateTab = (targetTab, shouldFocus = false) => {
-      tabs.forEach((tab) => {
-        const isSelected = tab === targetTab;
-        tab.classList.toggle('is-active', isSelected);
-        tab.setAttribute('aria-selected', String(isSelected));
-        tab.setAttribute('tabindex', isSelected ? '0' : '-1');
+    const activateHighlight = (targetTab, focusTab = false) => {
+      highlightTabs.forEach((tab) => {
+        const active = tab === targetTab;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', String(active));
+        tab.setAttribute('tabindex', active ? '0' : '-1');
       });
 
-      const targetPanelId = targetTab.getAttribute('aria-controls');
-      panels.forEach((panel) => {
-        const isMatch = panel.id === targetPanelId;
-        panel.hidden = !isMatch;
-        panel.classList.toggle('is-active', isMatch);
+      const panelId = targetTab.getAttribute('aria-controls');
+      highlightPanels.forEach((panel) => {
+        const match = panel.id === panelId;
+        panel.hidden = !match;
+        panel.classList.toggle('is-active', match);
       });
 
-      if (shouldFocus) {
-        targetTab.focus();
-      }
+      if (focusTab) targetTab.focus();
     };
 
-    tabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => activateTab(tab, false));
-
+    highlightTabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => activateHighlight(tab, false));
       tab.addEventListener('keydown', (event) => {
-        let nextIndex = null;
-        if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
-        if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
-        if (event.key === 'Home') nextIndex = 0;
-        if (event.key === 'End') nextIndex = tabs.length - 1;
-
-        if (nextIndex !== null) {
+        let next = null;
+        if (event.key === 'ArrowRight') next = (index + 1) % highlightTabs.length;
+        if (event.key === 'ArrowLeft') next = (index - 1 + highlightTabs.length) % highlightTabs.length;
+        if (event.key === 'Home') next = 0;
+        if (event.key === 'End') next = highlightTabs.length - 1;
+        if (next !== null) {
           event.preventDefault();
-          activateTab(tabs[nextIndex], true);
+          activateHighlight(highlightTabs[next], true);
         }
       });
+    });
+  }
+
+  /* Design explorer expandable capsules synced with visual stage */
+  const explorerItems = Array.from(document.querySelectorAll('.explorer-item'));
+  const explorerStages = Array.from(document.querySelectorAll('.explorer-visual'));
+
+  if (explorerItems.length > 0) {
+    const selectExplorer = (targetItem) => {
+      const visualKey = targetItem.dataset.visual;
+
+      explorerItems.forEach((item) => {
+        const open = item === targetItem;
+        item.classList.toggle('is-open', open);
+        const btn = item.querySelector('.explorer-trigger');
+        const content = item.querySelector('.explorer-content');
+        if (btn) btn.setAttribute('aria-expanded', String(open));
+        if (content) content.hidden = !open;
+      });
+
+      explorerStages.forEach((stage) => {
+        stage.classList.toggle('is-active', stage.dataset.stage === visualKey);
+      });
+    };
+
+    explorerItems.forEach((item) => {
+      const btn = item.querySelector('.explorer-trigger');
+      if (btn) {
+        btn.addEventListener('click', () => selectExplorer(item));
+      }
+    });
+  }
+
+  /* Horizontal scenario gallery buttons */
+  const track = document.getElementById('scenario-track');
+  const prevBtn = document.querySelector('[data-gallery-prev]');
+  const nextBtn = document.querySelector('[data-gallery-next]');
+
+  if (track && prevBtn && nextBtn) {
+    const scrollStep = () => Math.max(track.clientWidth * 0.72, 300);
+
+    prevBtn.addEventListener('click', () => {
+      track.scrollBy({ left: -scrollStep(), behavior: 'smooth' });
+    });
+
+    nextBtn.addEventListener('click', () => {
+      track.scrollBy({ left: scrollStep(), behavior: 'smooth' });
     });
   }
 
@@ -91,8 +132,7 @@
   const navLinks = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
   const observedTargets = navLinks
     .map((link) => {
-      const id = link.getAttribute('href').slice(1);
-      const section = document.getElementById(id);
+      const section = document.getElementById(link.getAttribute('href').slice(1));
       return section ? { link, section } : null;
     })
     .filter(Boolean);
@@ -100,9 +140,9 @@
   if (observedTargets.length > 0 && 'IntersectionObserver' in window) {
     const setCurrent = (activeId) => {
       navLinks.forEach((link) => {
-        const isMatch = link.getAttribute('href') === `#${activeId}`;
-        link.classList.toggle('is-current', isMatch);
-        if (isMatch) {
+        const match = link.getAttribute('href') === `#${activeId}`;
+        link.classList.toggle('is-current', match);
+        if (match) {
           link.setAttribute('aria-current', 'location');
         } else {
           link.removeAttribute('aria-current');
