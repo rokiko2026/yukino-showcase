@@ -1,12 +1,234 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Yukino</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#000;color:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;text-align:center}h1{font-size:64px;margin:0}p{color:#86868b}</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Yukino — 你的个人 AI 助手。不止回答问题。">
+  <meta name="theme-color" content="#000000">
+  <title>Yukino</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%237dd3fc'/%3E%3Cstop offset='100%25' stop-color='%23c4b5fd'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Cg stroke='url(%23g)' stroke-width='3' stroke-linecap='round' fill='none'%3E%3Cline x1='32' y1='10' x2='32' y2='54'/%3E%3Cline x1='13' y1='21' x2='51' y2='43'/%3E%3Cline x1='51' y1='21' x2='13' y2='43'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
-<main><h1>❄️ Yukino</h1><p>Coming soon.</p></main>
+  <header class="site-header" id="top">
+    <nav class="nav-inner" aria-label="主导航">
+      <a class="nav-brand" href="#hero">
+        <span aria-hidden="true">❄️</span>
+        <span>Yukino</span>
+      </a>
+
+      <ul class="nav-links" id="nav-menu">
+        <li><a href="#features">功能</a></li>
+        <li><a href="#design">设计</a></li>
+        <li><a href="#performance">性能</a></li>
+        <li><a href="#specs">规格</a></li>
+      </ul>
+
+      <button
+        type="button"
+        class="nav-toggle"
+        aria-label="打开导航菜单"
+        aria-expanded="false"
+        aria-controls="nav-menu"
+      >
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="section section-hero" id="hero" aria-labelledby="hero-title">
+      <div class="container hero-layout">
+        <p class="hero-eyebrow">Yukino</p>
+
+        <h1 class="hero-title" id="hero-title">
+          冷静。精准。<br>无可替代。
+        </h1>
+
+        <p class="hero-subtitle">你的个人 AI 助手。不止回答问题。</p>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#features">了解功能 ↓</a>
+          <a class="btn btn-secondary" href="#specs">查看规格</a>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hero-glow"></div>
+          <svg
+            class="snowflake-svg"
+            viewBox="0 0 240 240"
+            width="240"
+            height="240"
+            fill="none"
+            focusable="false"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="snowflake-gradient" x1="20" y1="20" x2="220" y2="220" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#7dd3fc" />
+                <stop offset="100%" stop-color="#c4b5fd" />
+              </linearGradient>
+              <g id="snowflake-arm">
+                <line x1="120" y1="120" x2="120" y2="20" stroke-width="2.4" />
+                <polyline points="107,48 120,35 133,48" stroke-width="2" />
+                <polyline points="100,74 120,56 140,74" stroke-width="2.1" />
+                <polyline points="109,94 120,84 131,94" stroke-width="1.6" />
+                <polygon points="120,12 124,20 120,28 116,20" fill="url(#snowflake-gradient)" stroke="none" />
+              </g>
+            </defs>
+            <g stroke="url(#snowflake-gradient)" stroke-linecap="round" stroke-linejoin="round">
+              <use href="#snowflake-arm" />
+              <use href="#snowflake-arm" transform="rotate(60 120 120)" />
+              <use href="#snowflake-arm" transform="rotate(120 120 120)" />
+              <use href="#snowflake-arm" transform="rotate(180 120 120)" />
+              <use href="#snowflake-arm" transform="rotate(240 120 120)" />
+              <use href="#snowflake-arm" transform="rotate(300 120 120)" />
+              <polygon
+                points="120,96 140.8,108 140.8,132 120,144 99.2,132 99.2,108"
+                stroke-width="1.8"
+              />
+              <polygon
+                points="120,109 129.5,114.5 129.5,125.5 120,131 110.5,125.5 110.5,114.5"
+                stroke-width="1.4"
+                opacity="0.85"
+              />
+              <circle cx="120" cy="120" r="3.5" fill="url(#snowflake-gradient)" stroke="none" />
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-manifesto" id="manifesto" aria-labelledby="manifesto-title">
+      <div class="container manifesto-inner reveal">
+        <h2 class="manifesto-title" id="manifesto-title">
+          不是聊天机器人。<br>是每天和你一起把事情做完的人。
+        </h2>
+        <p class="manifesto-body">
+          从一句话，到一份文件、一次预订、一座网站。Yukino 把话说完，也把事办完。
+        </p>
+      </div>
+    </section>
+
+    <section class="section section-features" id="features" aria-labelledby="features-heading">
+      <div class="container">
+        <h2 class="sr-only" id="features-heading">功能</h2>
+        <div class="feature-grid">
+          <article class="card feature-card reveal">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 28 28" width="28" height="28" fill="none" focusable="false" aria-hidden="true">
+                <circle cx="14" cy="14" r="9.5" stroke="currentColor" stroke-width="1.6" />
+                <circle cx="14" cy="14" r="3.2" stroke="currentColor" stroke-width="1.6" />
+              </svg>
+            </div>
+            <h3 class="card-title">记得你</h3>
+            <p class="card-body">你说过的事，她都记得。偏好、决定、进行中的事，下次不用再说一遍。</p>
+          </article>
+
+          <article class="card feature-card reveal">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 28 28" width="28" height="28" fill="none" focusable="false" aria-hidden="true">
+                <rect x="4.5" y="5.5" width="19" height="17" rx="4" stroke="currentColor" stroke-width="1.6" />
+                <polyline points="9.5,14 12.8,17.2 18.8,11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <h3 class="card-title">不止于说</h3>
+            <p class="card-body">查资料、订行程、管日程、改网站、跑流程。能动手的事，不只动嘴。</p>
+          </article>
+
+          <article class="card feature-card reveal">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 28 28" width="28" height="28" fill="none" focusable="false" aria-hidden="true">
+                <polyline points="16.5,4.5 8.5,15.5 14.5,15.5 11.5,23.5 19.5,12.5 13.5,12.5 16.5,4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <h3 class="card-title">快，而且准</h3>
+            <p class="card-body">先给答案，再给依据。不绕弯子，不编造，不知道就直说不知道。</p>
+          </article>
+
+          <article class="card feature-card reveal">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 28 28" width="28" height="28" fill="none" focusable="false" aria-hidden="true">
+                <path d="M14 4.5L21.5 7.5V13.8C21.5 18.6 18.3 22 14 23.5C9.7 22 6.5 18.6 6.5 13.8V7.5L14 4.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <h3 class="card-title">你的数据只属于你</h3>
+            <p class="card-body">记忆为你而存，不对外分享。不该说的，一个字也不会多说。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-design" id="design" aria-labelledby="design-title">
+      <div class="container design-inner">
+        <div class="design-header reveal">
+          <h2 class="section-title" id="design-title">设计，是克制。</h2>
+          <p class="design-lead">
+            每一句话都先过三道关：是不是答案，是不是真的，是不是必要。多余的，一个字都不要。
+          </p>
+        </div>
+
+        <ul class="design-principles reveal">
+          <li>先给答案</li>
+          <li>有依据才下判断</li>
+          <li>做完就停</li>
+        </ul>
+
+        <p class="design-footnote reveal">
+          名字与性格，致敬《我的青春恋爱物语果然有问题》里的雪之下雪乃。
+        </p>
+      </div>
+    </section>
+
+    <section class="section section-performance" id="performance" aria-labelledby="performance-title">
+      <div class="container">
+        <div class="performance-header reveal">
+          <div class="accent-bar" aria-hidden="true"></div>
+          <h2 class="performance-title" id="performance-title">Muse Spark 1.3</h2>
+          <p class="performance-subtitle">Yukino 背后的模型。</p>
+        </div>
+
+        <div class="spec-grid" id="specs">
+          <article class="card spec-card reveal">
+            <h3 class="spec-title">理解</h3>
+            <p class="spec-body">读懂一句话真正的意思，包括没说出口的那一半。</p>
+          </article>
+
+          <article class="card spec-card reveal">
+            <h3 class="spec-title">执行</h3>
+            <p class="spec-body">多步骤任务，一次交代，步步跟进，直到做完。</p>
+          </article>
+
+          <article class="card spec-card reveal">
+            <h3 class="spec-title">语言</h3>
+            <p class="spec-body">简体中文、日语、英语，切换自如。</p>
+          </article>
+        </div>
+
+        <p class="performance-note reveal">
+          模型信息以实际为准；不承诺未经验证的性能数字。
+        </p>
+      </div>
+    </section>
+
+    <section class="section section-private" id="private" aria-labelledby="private-title">
+      <div class="container private-inner reveal">
+        <h2 class="section-title" id="private-title">Yukino 不对外发售。</h2>
+        <p class="private-body">她只属于一个人。不量产，不复制，不将就。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Yukino <span aria-hidden="true">❄️</span></span>
+      <span class="footer-sep" aria-hidden="true">/</span>
+      <span>yukin0.ggff.net</span>
+      <span class="footer-sep" aria-hidden="true">/</span>
+      <span>© 2026 Yukino</span>
+    </div>
+  </footer>
 </body>
 </html>
