@@ -26,7 +26,22 @@
   const demoControls = document.getElementById('demo-controls');
   const demoViewport = document.getElementById('demo-viewport');
   const canvas = document.getElementById('demo-canvas');
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas ? canvas.getContext('2d') : null;
+
+  /* Safe roundRect polyfill for older canvas contexts */
+  const drawRoundRect = (c, x, y, w, h, r) => {
+    const radius = Math.min(r, w / 2, h / 2);
+    if (typeof c.roundRect === 'function') {
+      c.roundRect(x, y, w, h, radius);
+      return;
+    }
+    c.moveTo(x + radius, y);
+    c.arcTo(x + w, y, x + w, y + h, radius);
+    c.arcTo(x + w, y + h, x, y + h, radius);
+    c.arcTo(x, y + h, x, y, radius);
+    c.arcTo(x, y, x + w, y, radius);
+    c.closePath();
+  };
 
   const readingScroll = document.getElementById('reading-scroll');
   const readingFill = document.getElementById('reading-progress-fill');
@@ -219,6 +234,7 @@
   let pointer = { x: 0.5, y: 0.5, active: false };
 
   const resizeCanvas = () => {
+    if (!ctx || !demoViewport) return;
     const rect = demoViewport.getBoundingClientRect();
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     cw = Math.max(240, rect.width);
@@ -429,6 +445,7 @@
 
   /* Render each demo type */
   const renderDemo = (time) => {
+    if (!ctx) return;
     const t = time * 0.001;
     const spread = spreads[currentIndex];
     const type = spread.demoType;
@@ -505,7 +522,7 @@
           ctx.strokeStyle = isWall ? 'rgba(196,181,253,0.65)' : 'rgba(255,255,255,0.08)';
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.roundRect(x + 2, y + 2, cell - 4, cell - 4, 6);
+          drawRoundRect(ctx, x + 2, y + 2, cell - 4, cell - 4, 6);
           ctx.fill();
           ctx.stroke();
         }
@@ -679,7 +696,7 @@
           ctx.strokeStyle = highlight ? '#7dd3fc' : 'rgba(255,255,255,0.16)';
           ctx.lineWidth = highlight ? 1.6 : 1;
           ctx.beginPath();
-          ctx.roundRect(x - 28, y - 14, 56, 28, 14);
+          drawRoundRect(ctx, x - 28, y - 14, 56, 28, 14);
           ctx.fill();
           ctx.stroke();
 
@@ -765,7 +782,7 @@
       ctx.fillStyle = 'rgba(255,255,255,0.06)';
       ctx.strokeStyle = 'rgba(255,255,255,0.18)';
       ctx.beginPath();
-      ctx.roundRect(lx - 48, cy - 22, 96, 44, 14);
+      drawRoundRect(ctx, lx - 48, cy - 22, 96, 44, 14);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#f5f5f7';
@@ -820,7 +837,7 @@
         ctx.strokeStyle = active ? '#c4b5fd' : 'rgba(255,255,255,0.14)';
         ctx.lineWidth = active ? 1.8 : 1;
         ctx.beginPath();
-        ctx.roundRect(rx - 52, ty - 16, 104, 32, 10);
+        drawRoundRect(ctx, rx - 52, ty - 16, 104, 32, 10);
         ctx.fill();
         ctx.stroke();
 
@@ -893,7 +910,7 @@
         ctx.strokeStyle = `rgba(125,211,252,${cleanAlpha.toFixed(2)})`;
         ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.roundRect(mx - 38, cy - 26, 76, 52, 16);
+        drawRoundRect(ctx, mx - 38, cy - 26, 76, 52, 16);
         ctx.fill();
         ctx.stroke();
 
@@ -914,7 +931,7 @@
         ctx.strokeStyle = 'rgba(125,211,252,0.45)';
         ctx.lineWidth = 1.2;
         ctx.beginPath();
-        ctx.roundRect(p.x - 28, p.y - 13, 56, 26, 13);
+        drawRoundRect(ctx, p.x - 28, p.y - 13, 56, 26, 13);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = '#f5f5f7';
@@ -927,7 +944,7 @@
         ctx.strokeStyle = 'rgba(196,181,253,0.45)';
         ctx.lineWidth = 1.2;
         ctx.beginPath();
-        ctx.roundRect(p.x - 28, p.y - 13, 56, 26, 13);
+        drawRoundRect(ctx, p.x - 28, p.y - 13, 56, 26, 13);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = '#f5f5f7';
@@ -950,7 +967,7 @@
       ctx.strokeStyle = 'rgba(255,255,255,0.14)';
       ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.roundRect(wx, wy, winW, winH, 14);
+      drawRoundRect(ctx, wx, wy, winW, winH, 14);
       ctx.fill();
       ctx.stroke();
 
@@ -977,7 +994,7 @@
         ctx.strokeStyle = isAct ? '#7dd3fc' : 'rgba(255,255,255,0.1)';
         ctx.lineWidth = isAct ? 1.8 : 1;
         ctx.beginPath();
-        ctx.roundRect(box.x, box.y, box.w, box.h, 8);
+        drawRoundRect(ctx, box.x, box.y, box.w, box.h, 8);
         ctx.fill();
         ctx.stroke();
       });
