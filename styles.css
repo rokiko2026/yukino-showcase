@@ -265,6 +265,19 @@ button:focus-visible {
   pointer-events: none;
 }
 
+.hero-monogram-wrap {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+}
+
+.hero-monogram {
+  width: clamp(210px, 28vw, 310px);
+  height: auto;
+  filter: drop-shadow(0 0 28px rgba(125, 211, 252, 0.24));
+}
+
 .hero-photo {
   position: relative;
   z-index: 1;

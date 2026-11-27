@@ -6,7 +6,7 @@
   <meta name="description" content="Yukino — 你的个人 AI 助手。不止回答问题。">
   <meta name="theme-color" content="#000000">
   <title>Yukino</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%237dd3fc'/%3E%3Cstop offset='100%25' stop-color='%23c4b5fd'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Cg stroke='url(%23g)' stroke-width='3' stroke-linecap='round' fill='none'%3E%3Cline x1='32' y1='10' x2='32' y2='54'/%3E%3Cline x1='13' y1='21' x2='51' y2='43'/%3E%3Cline x1='51' y1='21' x2='13' y2='43'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%237dd3fc'/%3E%3Cstop offset='100%25' stop-color='%23c4b5fd'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Cpath d='M18 14L32 34L46 14M32 34V52' stroke='url(%23g)' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
 </head>
@@ -14,7 +14,15 @@
   <header class="site-header" id="top">
     <nav class="nav-inner" aria-label="主导航">
       <a class="nav-brand" href="#hero">
-        <span aria-hidden="true">❄️</span>
+        <svg class="brand-mark" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="nav-y-grad" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#7dd3fc" />
+              <stop offset="100%" stop-color="#c4b5fd" />
+            </linearGradient>
+          </defs>
+          <path d="M5 4.5L12 13.5L19 4.5M12 13.5V20" stroke="url(#nav-y-grad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
         <span>Yukino</span>
       </a>
 
@@ -42,16 +50,49 @@
   <main>
     <section class="section section-hero" id="hero" aria-labelledby="hero-title">
       <div class="container hero-shell">
-        <div class="hero-canvas">
-          <div class="hero-watermark" aria-hidden="true">YUKINO</div>
-          <div class="hero-glow" aria-hidden="true"></div>
-          <img
-            class="hero-photo"
-            src="assets/hero-snowflake.jpg"
-            alt=""
-            decoding="async"
-            fetchpriority="high"
-          >
+        <div class="hero-canvas" aria-hidden="true">
+          <div class="hero-watermark">YUKINO</div>
+          <div class="hero-glow"></div>
+          <div class="hero-monogram-wrap">
+            <svg
+              class="hero-monogram"
+              viewBox="0 0 320 320"
+              width="320"
+              height="320"
+              fill="none"
+              focusable="false"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="y-metal" x1="70" y1="36" x2="250" y2="284" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#f5f5f7" />
+                  <stop offset="45%" stop-color="#a1a1a6" />
+                  <stop offset="100%" stop-color="#3a3a3f" />
+                </linearGradient>
+                <linearGradient id="y-rim" x1="64" y1="40" x2="256" y2="280" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#7dd3fc" />
+                  <stop offset="55%" stop-color="#a5b4fc" />
+                  <stop offset="100%" stop-color="#c4b5fd" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M74 44H112L160 132L208 44H246L179 162V276H141V162L74 44Z"
+                fill="url(#y-metal)"
+                fill-opacity="0.14"
+                stroke="url(#y-rim)"
+                stroke-width="2.2"
+                stroke-linejoin="miter"
+              />
+              <path
+                d="M93 56L160 176L227 56M160 176V264"
+                stroke="url(#y-rim)"
+                stroke-width="1.2"
+                stroke-opacity="0.65"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
         </div>
 
         <div class="hero-footer">
@@ -143,11 +184,7 @@
                 <circle cx="140" cy="140" r="120" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
                 <circle cx="140" cy="140" r="90" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
                 <path d="M140 54L204 78V134C204 177 176 208 140 222C104 208 76 177 76 134V78L140 54Z" fill="rgba(255,255,255,0.03)" stroke="url(#shield-grad)" stroke-width="2" stroke-linejoin="round" />
-                <g stroke="url(#shield-grad)" stroke-width="2" stroke-linecap="round">
-                  <line x1="140" y1="106" x2="140" y2="162" />
-                  <line x1="115.8" y1="120" x2="164.2" y2="148" />
-                  <line x1="164.2" y1="120" x2="115.8" y2="148" />
-                </g>
+                <path d="M118 106L140 138L162 106M140 138V172" stroke="url(#shield-grad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </div>
           </article>
@@ -312,19 +349,14 @@
         <div class="chip-stage reveal" aria-hidden="true">
           <div class="chip-ambient"></div>
           <div class="chip-die">
-            <svg viewBox="0 0 64 64" width="48" height="48" fill="none" focusable="false">
+            <svg viewBox="0 0 64 64" width="52" height="52" fill="none" focusable="false">
               <defs>
-                <linearGradient id="chip-grad" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+                <linearGradient id="chip-grad" x1="12" y1="10" x2="52" y2="54" gradientUnits="userSpaceOnUse">
                   <stop offset="0%" stop-color="#7dd3fc" />
                   <stop offset="100%" stop-color="#c4b5fd" />
                 </linearGradient>
               </defs>
-              <g stroke="url(#chip-grad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="32" y1="8" x2="32" y2="56" />
-                <line x1="11.2" y1="20" x2="52.8" y2="44" />
-                <line x1="52.8" y1="20" x2="11.2" y2="44" />
-                <polygon points="32,23 39.8,27.5 39.8,36.5 32,41 24.2,36.5 24.2,27.5" stroke-width="1.6" />
-              </g>
+              <path d="M16 13L32 35L48 13M32 35V52" stroke="url(#chip-grad)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
             <span class="chip-label">Muse Spark 1.3</span>
           </div>
@@ -393,7 +425,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>Yukino <span aria-hidden="true">❄️</span></span>
+      <span>Yukino</span>
       <span class="footer-sep" aria-hidden="true">/</span>
       <span>yukin0.ggff.net</span>
       <span class="footer-sep" aria-hidden="true">/</span>
