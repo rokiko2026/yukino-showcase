@@ -3,93 +3,84 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="从 1956 年达特茅斯的一间教室，到 2026 年 Muse 里的一位助手。WebGL 3D 实时演进交互展：Agent 诞生史。">
-  <meta name="theme-color" content="#000000">
-  <title>Yukino — Agent 诞生史 3D</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%237dd3fc'/%3E%3Cstop offset='100%25' stop-color='%23c4b5fd'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Cg stroke='url(%23g)' stroke-width='3' stroke-linecap='round' fill='none'%3E%3Cline x1='32' y1='10' x2='32' y2='54'/%3E%3Cline x1='13' y1='21' x2='51' y2='43'/%3E%3Cline x1='51' y1='21' x2='13' y2='43'/%3E%3C/g%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=20261128-3d3">
-  <script src="scenes.js?v=20261128-3d3" defer></script>
-  <script src="script.js?v=20261128-3d3" defer></script>
+  <meta name="description" content="智能大爆炸 · 60 幕实时 Raymarching 3D 实体光影空间长廊：AI、大模型、Agent、2026 群体失控深度纪实、黎曼猜想与宇宙奇点。">
+  <meta name="theme-color" content="#080706">
+  <title>智能大爆炸 · 60 幕 3D 实时光线步进空间展</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230b0a09'/%3E%3Crect x='14' y='14' width='36' height='36' fill='none' stroke='%23f2b866' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23f2b866'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css?v=20261128-ray">
+  <script src="data60.js?v=20261128-ray" defer></script>
+  <script src="script.js?v=20261128-ray" defer></script>
 </head>
-<body>
-  <canvas id="gl-canvas" class="gl-canvas" aria-label="实时 WebGL 3D 场景渲染舞台"></canvas>
+<body data-act="0">
+  <canvas id="ray-canvas" class="ray-canvas" aria-label="实时 GLSL 光线步进 3D 实体雕塑引擎"></canvas>
 
-  <header class="hud-top">
-    <div class="hud-left">
-      <button type="button" class="brand-btn" id="btn-home" aria-label="回到序幕">
-        <span aria-hidden="true">❄️</span>
-        <span>Yukino</span>
+  <header class="chronometer-bar">
+    <div class="chrono-left">
+      <button type="button" class="chrono-mark" id="btn-origin" aria-label="返回第 01 幕">
+        <span class="mark-square" aria-hidden="true"></span>
+        <span>YUKINO // RAYMARCH 60</span>
       </button>
-      <span class="hud-sep" aria-hidden="true"></span>
-      <span class="hud-era" id="hud-era">1956 — 2026</span>
-      <span class="hud-chapter" id="hud-chapter">序幕 · 七十年之旅</span>
+      <span class="chrono-act" id="chrono-act">序章 · 奇点边缘</span>
     </div>
 
-    <div class="hud-right">
-      <button type="button" class="hud-pill" id="btn-cruise" aria-pressed="false" title="自动 3D 巡航放映 (A)">
-        <span id="cruise-label">自动巡航</span>
+    <div class="chrono-right">
+      <button type="button" class="chrono-btn" id="btn-cruise" aria-pressed="false" title="自动穿行 (A)">
+        <span id="cruise-text">自动穿行</span>
       </button>
 
-      <button type="button" class="hud-pill" id="btn-cinema" aria-pressed="false" title="隐藏文字，纯享 3D 视听 (H)">
-        <span id="cinema-label">纯净 3D</span>
+      <button type="button" class="chrono-btn" id="btn-pure" aria-pressed="false" title="纯享 3D 建筑视界 (H)">
+        <span id="pure-text">纯享实体 3D</span>
       </button>
 
-      <div class="audio-cluster">
-        <button type="button" class="hud-pill hud-audio" id="btn-audio" aria-pressed="false" title="开启或关闭 5 轨交响原声 (M)">
-          <canvas id="fft-canvas" class="fft-canvas" width="36" height="16" aria-hidden="true"></canvas>
-          <span id="audio-label">原声：关</span>
+      <button type="button" class="chrono-btn" id="btn-index" aria-expanded="false" aria-controls="blueprint-modal" title="60 幕平面图索引 (G)">
+        <span>60 幕索引</span>
+      </button>
+
+      <div class="sound-unit">
+        <button type="button" class="chrono-btn chrono-sound" id="btn-sound" aria-pressed="false" title="6 乐章大厅混响交响 (M)">
+          <canvas id="fft-meter" width="32" height="14" aria-hidden="true"></canvas>
+          <span id="sound-text">配乐：关</span>
         </button>
-        <input type="range" id="audio-volume" class="volume-slider" min="0" max="100" value="72" aria-label="音乐音量">
+        <input type="range" id="sound-vol" class="sound-vol" min="0" max="100" value="72" aria-label="音量">
       </div>
     </div>
   </header>
 
-  <main class="cinema-ui" id="cinema-ui">
-    <aside class="story-card" id="story-card" aria-live="polite">
-      <div class="story-eyebrow-row">
-        <span class="story-badge" id="story-badge">01 / 08</span>
-        <span class="story-era" id="story-era">1956 — 2026</span>
-      </div>
-
-      <h1 class="story-title" id="story-title">七十年，只为走到你面前。</h1>
-      <p class="story-lead" id="story-lead"></p>
-
-      <ul class="story-events" id="story-events"></ul>
-
-      <section class="plain-box" aria-label="大众通俗解释">
-        <div class="plain-head">
-          <span class="plain-tag">通俗解读</span>
-          <h2 class="plain-title" id="plain-title"></h2>
-        </div>
-        <p class="plain-text" id="plain-text"></p>
-      </section>
-
-      <div class="story-actions">
-        <button type="button" class="action-btn" id="btn-prev" disabled>← 上一幕</button>
-        <button type="button" class="action-btn action-primary" id="btn-next">
-          <span id="btn-next-label">进入 3D 旅程</span>
-          <span aria-hidden="true">→</span>
-        </button>
-      </div>
-    </aside>
-
-    <div class="drag-hint" id="drag-hint" aria-hidden="true">
-      拖拽画面可 360° 环视 3D 雕塑 · 滚轮或底部时间轴无缝穿越七十年
-    </div>
+  <main class="corridor-viewport" id="corridor-viewport" aria-live="polite">
+    <div class="corridor-space" id="corridor-space"></div>
   </main>
 
-  <footer class="hud-bottom">
-    <div class="timeline-scrubber">
-      <div class="scrubber-nodes" id="scrubber-nodes" role="tablist" aria-label="3D 场景时间轴"></div>
-      <div class="scrubber-track" id="scrubber-track">
-        <div class="scrubber-fill" id="scrubber-fill"></div>
+  <footer class="ruler-dock">
+    <div class="act-tabs" id="act-tabs" role="tablist" aria-label="七大幕快速跃迁"></div>
+
+    <div class="ruler-row">
+      <button type="button" class="step-btn" id="btn-prev" aria-label="后退一幕">←</button>
+
+      <div class="ruler-track" id="ruler-track" role="slider" aria-label="60 幕时空游标" aria-valuemin="1" aria-valuemax="60" aria-valuenow="1" tabindex="0">
+        <div class="ruler-ticks" aria-hidden="true"></div>
+        <div class="ruler-fill" id="ruler-fill"></div>
+        <div class="ruler-cursor" id="ruler-cursor"></div>
       </div>
+
+      <button type="button" class="step-btn step-btn-next" id="btn-next" aria-label="前进一幕">→</button>
     </div>
 
-    <div class="bottom-meta">
-      <span class="legal-line">Yukino ❄️ / yukin0.ggff.net / © 2026 Yukino</span>
-      <span class="perf-telemetry" id="perf-telemetry" aria-hidden="true">WebGL GPU · 24,000 PTS</span>
+    <div class="dock-foot">
+      <span class="foot-id" id="foot-counter">01 / 60 · 智能大爆炸</span>
+      <span class="foot-brand">Yukino ❄️ / yukin0.ggff.net / © 2026 Yukino</span>
+      <span class="foot-engine" id="foot-engine" aria-hidden="true">GLSL SDF RAYMARCHING · 60 FPS</span>
     </div>
   </footer>
+
+  <section class="blueprint-modal" id="blueprint-modal" hidden aria-label="60 幕完整索引">
+    <div class="blueprint-head">
+      <div>
+        <h2>60 幕空间编年索引 · THE INTELLIGENCE EXPLOSION</h2>
+        <p>选择任意一幕即可沿 Z 轴超光速穿行抵达 · 按 Esc 关闭</p>
+      </div>
+      <button type="button" class="blueprint-close" id="btn-index-close" aria-label="关闭索引">×</button>
+    </div>
+    <div class="blueprint-grid" id="blueprint-grid"></div>
+  </section>
 </body>
 </html>
