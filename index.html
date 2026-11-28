@@ -1,113 +1,13 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="智能大爆炸 · 60 个独立实时 GLSL 3D 渲染场景与空间融合交互叙事：AI、大模型、Agent、2026 群体失控深度纪实、黎曼猜想与宇宙奇点。">
-  <meta name="theme-color" content="#060608">
-  <title>智能大爆炸 · 60 境实时 3D 空间叙事</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23070709'/%3E%3Cpolygon points='32,10 54,32 32,54 10,32' fill='none' stroke='%23f2b866' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23f2b866'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=20261128-sdf60b">
-  <script src="data60.js?v=20261128-sdf60b" defer></script>
-  <script src="script.js?v=20261128-sdf60b" defer></script>
-</head>
-<body>
-  <canvas id="world-gl" class="world-gl" aria-label="60 境实时 GLSL 光线步进 3D 世界"></canvas>
-
-  <svg id="spatial-wires" class="spatial-wires" aria-hidden="true"></svg>
-
-  <main id="spatial-stage" class="spatial-stage" aria-live="polite">
-    <div id="spatial-hero" class="spatial-hero">
-      <div class="hero-kicker" id="hero-kicker"></div>
-      <h1 class="hero-headline" id="hero-headline"></h1>
-      <p class="hero-lead" id="hero-lead"></p>
-      <div class="hero-plain" id="hero-plain" hidden></div>
-    </div>
-
-    <div id="spatial-pins" class="spatial-pins" aria-label="3D 空间交互锚点"></div>
-
-    <aside id="pin-focus-card" class="pin-focus-card" hidden aria-label="锚点详情">
-      <div class="focus-top">
-        <span class="focus-tag" id="focus-tag"></span>
-        <button type="button" class="focus-close" id="btn-focus-close" aria-label="收起详情">×</button>
-      </div>
-      <h2 class="focus-title" id="focus-title"></h2>
-      <p class="focus-body" id="focus-body"></p>
-    </aside>
-  </main>
-
-  <header class="hud-bar">
-    <div class="hud-left">
-      <button type="button" class="hud-logo" id="btn-home" aria-label="返回第 01 境">
-        <span class="logo-diamond" aria-hidden="true"></span>
-        <span>YUKINO // 60 WORLDS</span>
-      </button>
-      <span class="hud-act-label" id="hud-act-label"></span>
-      <span class="hud-scene-tag" id="hud-scene-tag"></span>
-    </div>
-
-    <div class="hud-right">
-      <button type="button" class="hud-chip" id="btn-cruise" aria-pressed="false" title="自动穿梭 60 境 (A)">
-        <span id="cruise-label">自动穿梭</span>
-      </button>
-
-      <button type="button" class="hud-chip" id="btn-pure" aria-pressed="false" title="隐藏文字，纯享 3D 视界 (H)">
-        <span id="pure-label">纯净视界</span>
-      </button>
-
-      <button type="button" class="hud-chip" id="btn-reader" aria-expanded="false" aria-controls="reader-drawer" title="展开本境完整文字 (R)">
-        <span>全本阅读</span>
-      </button>
-
-      <button type="button" class="hud-chip" id="btn-atlas" aria-expanded="false" aria-controls="atlas-modal" title="60 境星图索引 (G)">
-        <span>60 境图谱</span>
-      </button>
-
-      <div class="synth-box">
-        <button type="button" class="hud-chip hud-synth" id="btn-audio" aria-pressed="false" title="开启物理建模 + FM 交响配乐 (M)">
-          <canvas id="fft-scope" width="38" height="14" aria-hidden="true"></canvas>
-          <span id="audio-label">交响引擎：关</span>
-        </button>
-        <input type="range" id="audio-vol" class="vol-range" min="0" max="100" value="75" aria-label="音量">
-      </div>
-    </div>
-  </header>
-
-  <footer class="hud-dock">
-    <div class="dock-scrubber">
-      <button type="button" class="dock-step" id="btn-prev" aria-label="上一境">←</button>
-      <div class="scrubber-bar" id="scrubber-bar" role="slider" aria-label="60 境连续变形进度" aria-valuemin="1" aria-valuemax="60" aria-valuenow="1" tabindex="0">
-        <div class="scrubber-ticks" aria-hidden="true"></div>
-        <div class="scrubber-fill" id="scrubber-fill"></div>
-        <div class="scrubber-knob" id="scrubber-knob"></div>
-      </div>
-      <button type="button" class="dock-step dock-step-next" id="btn-next" aria-label="下一境">→</button>
-    </div>
-
-    <div class="dock-meta">
-      <span id="dock-index">01 / 60 · 智能大爆炸</span>
-      <span class="dock-guide">拖拽旋转 3D 世界 · 点击发光锚点聚焦细节 · 滚轮或方向键无缝变形穿梭</span>
-      <span class="dock-foot">Yukino ❄️ / yukin0.ggff.net / © 2026 Yukino · <em id="gpu-stat">SDF 60-WORLD</em></span>
-    </div>
-  </footer>
-
-  <aside class="reader-drawer" id="reader-drawer" hidden aria-label="当前境完整文本">
-    <div class="reader-head">
-      <h2 id="reader-title"></h2>
-      <button type="button" class="modal-x" id="btn-reader-close" aria-label="关闭阅读抽屉">×</button>
-    </div>
-    <div class="reader-body" id="reader-body"></div>
-  </aside>
-
-  <section class="atlas-modal" id="atlas-modal" hidden aria-label="60 境星图索引">
-    <div class="atlas-head">
-      <div>
-        <h2>60 境实时 3D 世界图谱 · THE INTELLIGENCE EXPLOSION</h2>
-        <p>每一境均拥有独立参数化 3D SDF 拓扑、材质与动态和弦进行 · 点击即刻无缝形变抵达</p>
-      </div>
-      <button type="button" class="modal-x" id="btn-atlas-close" aria-label="关闭图谱">×</button>
-    </div>
-    <div class="atlas-grid" id="atlas-grid"></div>
-  </section>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>智能大爆炸 · 60 页实景 3D 科普沙盘</title>
+    <script type="module" crossorigin src="/assets/vite-entry-Qrsk4Gl_.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/vite-entry-CxWsSppW.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
 </html>
