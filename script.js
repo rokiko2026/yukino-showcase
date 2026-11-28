@@ -1165,33 +1165,62 @@
 
     /* Project all 3D world-space interactive pins & SVG leader lines to live screen coords */
     const morphFade = 1 - Math.sin(morph * Math.PI) * 0.65;
-    activePins.forEach((pin, i) => {
+    const projected = activePins.map((pin, i) => {
       const floatY = Math.sin(t * 1.4 + i * 1.2) * 0.08;
       const anchor = project3D(pin.slot.ax, pin.slot.ay + floatY, pin.slot.az, camDist, finalYaw, finalPitch);
       const labelPt = project3D(pin.slot.lx, pin.slot.ly + floatY, pin.slot.lz, camDist, finalYaw, finalPitch);
+      if (!anchor || !labelPt) return { pin, i, visible: false };
+      return {
+        pin,
+        i,
+        visible: true,
+        ax: anchor.x,
+        ay: anchor.y,
+        x: Math.max(24, Math.min(vw - 265, labelPt.x)),
+        y: Math.max(82, Math.min(vh - 125, labelPt.y)),
+        depth: labelPt.depth
+      };
+    });
 
-      if (!anchor || !labelPt) {
+    /* Lightweight 2D anti-overlap relaxation so 3D labels never collide at any orbit angle */
+    const vis = projected.filter((p) => p.visible).sort((a, b) => a.y - b.y);
+    for (let pass = 0; pass < 3; pass++) {
+      for (let a = 0; a < vis.length; a++) {
+        for (let b = a + 1; b < vis.length; b++) {
+          const p1 = vis[a];
+          const p2 = vis[b];
+          const dx = Math.abs(p1.x - p2.x);
+          const dy = p2.y - p1.y;
+          if (dx < 252 && dy < 72) {
+            const push = (72 - dy) * 0.55;
+            p1.y = Math.max(76, p1.y - push * 0.45);
+            p2.y = Math.min(vh - 118, p2.y + push * 0.85);
+          }
+        }
+      }
+    }
+
+    projected.forEach((item) => {
+      const { pin, i, visible } = item;
+      if (!visible) {
         pin.el.style.opacity = '0';
         pin.line.setAttribute('stroke-opacity', '0');
         pin.dot.setAttribute('opacity', '0');
         return;
       }
 
-      const clampedX = Math.max(24, Math.min(vw - 260, labelPt.x));
-      const clampedY = Math.max(82, Math.min(vh - 120, labelPt.y));
-      const depthScale = Math.max(0.84, Math.min(1.08, 4.6 / labelPt.depth));
-
-      pin.el.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${clampedY.toFixed(1)}px, 0) scale(${depthScale.toFixed(3)})`;
+      const depthScale = Math.max(0.84, Math.min(1.08, 4.6 / item.depth));
+      pin.el.style.transform = `translate3d(${item.x.toFixed(1)}px, ${item.y.toFixed(1)}px, 0) scale(${depthScale.toFixed(3)})`;
       pin.el.style.opacity = (morphFade * (selectedPinIdx >= 0 && selectedPinIdx !== i ? 0.35 : 0.96)).toFixed(2);
 
-      pin.line.setAttribute('x1', anchor.x.toFixed(1));
-      pin.line.setAttribute('y1', anchor.y.toFixed(1));
-      pin.line.setAttribute('x2', (clampedX + 5).toFixed(1));
-      pin.line.setAttribute('y2', (clampedY + 14).toFixed(1));
+      pin.line.setAttribute('x1', item.ax.toFixed(1));
+      pin.line.setAttribute('y1', item.ay.toFixed(1));
+      pin.line.setAttribute('x2', (item.x + 5).toFixed(1));
+      pin.line.setAttribute('y2', (item.y + 14).toFixed(1));
       pin.line.setAttribute('stroke-opacity', (0.5 * morphFade).toFixed(2));
 
-      pin.dot.setAttribute('cx', anchor.x.toFixed(1));
-      pin.dot.setAttribute('cy', anchor.y.toFixed(1));
+      pin.dot.setAttribute('cx', item.ax.toFixed(1));
+      pin.dot.setAttribute('cy', item.ay.toFixed(1));
       pin.dot.setAttribute('opacity', morphFade.toFixed(2));
     });
 
