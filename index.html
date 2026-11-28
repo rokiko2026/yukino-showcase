@@ -3,85 +3,93 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="从 1956 年达特茅斯的一间教室，到 2026 年 Muse 里的一位助手。50 页无缝衔接交互演示：Agent 诞生史。">
+  <meta name="description" content="从 1956 年达特茅斯的一间教室，到 2026 年 Muse 里的一位助手。WebGL 3D 实时演进交互展：Agent 诞生史。">
   <meta name="theme-color" content="#000000">
-  <title>Yukino — Agent 诞生史</title>
+  <title>Yukino — Agent 诞生史 3D</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%237dd3fc'/%3E%3Cstop offset='100%25' stop-color='%23c4b5fd'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Cg stroke='url(%23g)' stroke-width='3' stroke-linecap='round' fill='none'%3E%3Cline x1='32' y1='10' x2='32' y2='54'/%3E%3Cline x1='13' y1='21' x2='51' y2='43'/%3E%3Cline x1='51' y1='21' x2='13' y2='43'/%3E%3C/g%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=20261127-ppt50">
-  <script src="slides.js?v=20261127-ppt50" defer></script>
-  <script src="script.js?v=20261127-ppt50" defer></script>
+  <link rel="stylesheet" href="styles.css?v=20261128-3d">
+  <script src="scenes.js?v=20261128-3d" defer></script>
+  <script src="script.js?v=20261128-3d" defer></script>
 </head>
-<body class="theme-dark">
-  <canvas id="bg-canvas" class="bg-canvas" aria-hidden="true"></canvas>
+<body>
+  <canvas id="gl-canvas" class="gl-canvas" aria-label="实时 WebGL 3D 场景渲染舞台"></canvas>
 
-  <header class="deck-top">
-    <div class="top-left">
-      <button type="button" class="brand-btn" id="btn-home" aria-label="回到第 1 页">
+  <header class="hud-top">
+    <div class="hud-left">
+      <button type="button" class="brand-btn" id="btn-home" aria-label="回到序幕">
         <span aria-hidden="true">❄️</span>
         <span>Yukino</span>
       </button>
-      <span class="top-sep" aria-hidden="true"></span>
-      <span class="top-act" id="top-act">序幕</span>
-      <span class="top-era" id="top-era">1956 — 2026</span>
+      <span class="hud-sep" aria-hidden="true"></span>
+      <span class="hud-era" id="hud-era">1956 — 2026</span>
+      <span class="hud-chapter" id="hud-chapter">序幕 · 七十年之旅</span>
     </div>
 
-    <div class="top-right">
-      <button type="button" class="ctrl-chip" id="btn-autoplay" aria-pressed="false" title="自动放映 (A)">
-        <span id="autoplay-label">自动放映</span>
+    <div class="hud-right">
+      <button type="button" class="hud-pill" id="btn-cruise" aria-pressed="false" title="自动 3D 巡航放映 (A)">
+        <span id="cruise-label">自动巡航</span>
       </button>
 
-      <button type="button" class="ctrl-chip" id="btn-grid" aria-expanded="false" aria-controls="overview-modal" title="50 页总览 (G)">
-        <span>总览</span>
+      <button type="button" class="hud-pill" id="btn-cinema" aria-pressed="false" title="隐藏文字，纯享 3D 视听 (H)">
+        <span id="cinema-label">纯净 3D</span>
       </button>
 
-      <button type="button" class="ctrl-chip ctrl-audio" id="btn-audio" aria-pressed="false" title="背景原声 (M)">
-        <span class="eq-bars" aria-hidden="true">
-          <span></span><span></span><span></span><span></span>
-        </span>
-        <span id="audio-label">原声</span>
-      </button>
-
-      <button type="button" class="ctrl-chip ctrl-icon-only" id="btn-fullscreen" aria-label="全屏放映" title="全屏 (F)">⛶</button>
+      <div class="audio-cluster">
+        <button type="button" class="hud-pill hud-audio" id="btn-audio" aria-pressed="false" title="开启或关闭 5 轨交响原声 (M)">
+          <canvas id="fft-canvas" class="fft-canvas" width="36" height="16" aria-hidden="true"></canvas>
+          <span id="audio-label">原声：关</span>
+        </button>
+        <input type="range" id="audio-volume" class="volume-slider" min="0" max="100" value="72" aria-label="音乐音量">
+      </div>
     </div>
   </header>
 
-  <main class="deck-viewport" id="deck-viewport" aria-live="polite">
-    <button type="button" class="edge-arrow edge-prev" id="edge-prev" aria-label="上一页">‹</button>
-    <button type="button" class="edge-arrow edge-next" id="edge-next" aria-label="下一页">›</button>
-
-    <div class="slide-stage" id="slide-stage"></div>
-  </main>
-
-  <footer class="deck-dock">
-    <div class="progress-rail" id="progress-rail" role="slider" aria-label="幻灯片进度" aria-valuemin="1" aria-valuemax="50" aria-valuenow="1" tabindex="0">
-      <div class="progress-fill" id="progress-fill"></div>
-    </div>
-
-    <div class="dock-bar">
-      <div class="dock-meta">
-        <span class="dock-counter" id="dock-counter">01 / 50</span>
-        <span class="dock-hint">方向键 · 滚轮 · 滑动翻页</span>
+  <main class="cinema-ui" id="cinema-ui">
+    <aside class="story-card" id="story-card" aria-live="polite">
+      <div class="story-eyebrow-row">
+        <span class="story-badge" id="story-badge">01 / 08</span>
+        <span class="story-era" id="story-era">1956 — 2026</span>
       </div>
 
-      <div class="dock-actions">
-        <button type="button" class="dock-btn" id="btn-prev" aria-label="上一页">← 上一页</button>
-        <button type="button" class="dock-btn dock-btn-primary" id="btn-next" aria-label="下一页">
-          <span id="btn-next-text">开始放映</span>
+      <h1 class="story-title" id="story-title">七十年，只为走到你面前。</h1>
+      <p class="story-lead" id="story-lead"></p>
+
+      <ul class="story-events" id="story-events"></ul>
+
+      <section class="plain-box" aria-label="大众通俗解释">
+        <div class="plain-head">
+          <span class="plain-tag">通俗解读</span>
+          <h2 class="plain-title" id="plain-title"></h2>
+        </div>
+        <p class="plain-text" id="plain-text"></p>
+      </section>
+
+      <div class="story-actions">
+        <button type="button" class="action-btn" id="btn-prev" disabled>← 上一幕</button>
+        <button type="button" class="action-btn action-primary" id="btn-next">
+          <span id="btn-next-label">进入 3D 旅程</span>
           <span aria-hidden="true">→</span>
         </button>
       </div>
+    </aside>
+
+    <div class="drag-hint" id="drag-hint" aria-hidden="true">
+      拖拽画面可 360° 环视 3D 雕塑 · 滚轮或底部时间轴无缝穿越七十年
+    </div>
+  </main>
+
+  <footer class="hud-bottom">
+    <div class="timeline-scrubber">
+      <div class="scrubber-nodes" id="scrubber-nodes" role="tablist" aria-label="3D 场景时间轴"></div>
+      <div class="scrubber-track" id="scrubber-track">
+        <div class="scrubber-fill" id="scrubber-fill"></div>
+      </div>
+    </div>
+
+    <div class="bottom-meta">
+      <span class="legal-line">Yukino ❄️ / yukin0.ggff.net / © 2026 Yukino</span>
+      <span class="perf-telemetry" id="perf-telemetry" aria-hidden="true">WebGL GPU · 24,000 PTS</span>
     </div>
   </footer>
-
-  <section class="overview-modal" id="overview-modal" hidden aria-label="50 页幻灯片总览">
-    <div class="overview-head">
-      <div>
-        <h2>Agent 诞生史 · 全部 50 页总览</h2>
-        <p>点击任意一页无缝跳转，按 Esc 返回放映</p>
-      </div>
-      <button type="button" class="overview-close" id="btn-grid-close" aria-label="关闭总览">×</button>
-    </div>
-    <div class="overview-grid" id="overview-grid"></div>
-  </section>
 </body>
 </html>

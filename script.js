@@ -1,175 +1,305 @@
 (() => {
   'use strict';
 
-  const slides = window.DECK_SLIDES || [];
-  if (slides.length === 0) return;
+  const scenes = window.SCENES_3D || [];
+  if (scenes.length === 0) return;
 
+  const isMobile = window.matchMedia('(max-width: 860px)').matches;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const PARTICLE_COUNT = isMobile ? 11000 : 24000;
 
   /* DOM refs */
-  const bgCanvas = document.getElementById('bg-canvas');
-  const bgCtx = bgCanvas ? bgCanvas.getContext('2d') : null;
-  const slideStage = document.getElementById('slide-stage');
-  const deckViewport = document.getElementById('deck-viewport');
+  const glCanvas = document.getElementById('gl-canvas');
+  const fftCanvas = document.getElementById('fft-canvas');
+  const fftCtx = fftCanvas ? fftCanvas.getContext('2d') : null;
 
-  const topAct = document.getElementById('top-act');
-  const topEra = document.getElementById('top-era');
-  const dockCounter = document.getElementById('dock-counter');
-  const progressRail = document.getElementById('progress-rail');
-  const progressFill = document.getElementById('progress-fill');
-
+  const hudEra = document.getElementById('hud-era');
+  const hudChapter = document.getElementById('hud-chapter');
   const btnHome = document.getElementById('btn-home');
-  const btnPrev = document.getElementById('btn-prev');
-  const btnNext = document.getElementById('btn-next');
-  const btnNextText = document.getElementById('btn-next-text');
-  const edgePrev = document.getElementById('edge-prev');
-  const edgeNext = document.getElementById('edge-next');
-
-  const btnAutoplay = document.getElementById('btn-autoplay');
-  const autoplayLabel = document.getElementById('autoplay-label');
+  const btnCruise = document.getElementById('btn-cruise');
+  const cruiseLabel = document.getElementById('cruise-label');
+  const btnCinema = document.getElementById('btn-cinema');
+  const cinemaLabel = document.getElementById('cinema-label');
   const btnAudio = document.getElementById('btn-audio');
   const audioLabel = document.getElementById('audio-label');
-  const btnGrid = document.getElementById('btn-grid');
-  const btnGridClose = document.getElementById('btn-grid-close');
-  const btnFullscreen = document.getElementById('btn-fullscreen');
-  const overviewModal = document.getElementById('overview-modal');
-  const overviewGrid = document.getElementById('overview-grid');
+  const audioVolume = document.getElementById('audio-volume');
 
-  let current = 0;
-  let autoplayTimer = null;
-  let isAutoplaying = false;
-  let activeInteractiveCleanup = null;
+  const storyCard = document.getElementById('story-card');
+  const storyBadge = document.getElementById('story-badge');
+  const storyEra = document.getElementById('story-era');
+  const storyTitle = document.getElementById('story-title');
+  const storyLead = document.getElementById('story-lead');
+  const storyEvents = document.getElementById('story-events');
+  const plainTitle = document.getElementById('plain-title');
+  const plainText = document.getElementById('plain-text');
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+  const btnNextLabel = document.getElementById('btn-next-label');
+
+  const scrubberNodes = document.getElementById('scrubber-nodes');
+  const scrubberTrack = document.getElementById('scrubber-track');
+  const scrubberFill = document.getElementById('scrubber-fill');
+  const perfTelemetry = document.getElementById('perf-telemetry');
+
+  /* World & camera state */
+  const maxProgress = scenes.length - 1;
+  let targetProgress = 0;
+  let currentProgress = 0;
+  let displayedSceneIdx = -1;
+  let isCruising = false;
+  let isCinemaPure = false;
   let userTouchedAudio = false;
 
-  const drawRoundRect = (c, x, y, w, h, r) => {
-    const rad = Math.min(r, w / 2, h / 2);
-    if (typeof c.roundRect === 'function') {
-      c.roundRect(x, y, w, h, rad);
-      return;
-    }
-    c.moveTo(x + rad, y);
-    c.arcTo(x + w, y, x + w, y + h, rad);
-    c.arcTo(x + w, y + h, x, y + h, rad);
-    c.arcTo(x, y + h, x, y, rad);
-    c.arcTo(x, y, x + w, y, rad);
-    c.closePath();
+  const orbit = {
+    yawOffset: 0,
+    pitchOffset: 0,
+    targetYawOffset: 0,
+    targetPitchOffset: 0,
+    dragging: false,
+    lastX: 0,
+    lastY: 0
   };
 
   /* =========================================================
-     1. Web Audio API Cinematic Score + Soft Keynote Whoosh
+     1. 5-Track Symphonic Web Audio Engine + Convolution Reverb + FFT
      ========================================================= */
-  const ACT_CHORDS = [
-    [261.63, 329.63, 392.0, 493.88, 587.33],
-    [220.0, 261.63, 329.63, 392.0, 493.88],
-    [246.94, 293.66, 369.99, 440.0, 587.33],
-    [293.66, 349.23, 440.0, 523.25, 659.25],
-    [196.0, 261.63, 329.63, 392.0, 523.25],
-    [261.63, 329.63, 392.0, 493.88, 587.33, 783.99]
-  ];
-
-  const getActIndex = (slideIdx) => {
-    if (slideIdx < 5) return 0;
-    if (slideIdx < 16) return 1;
-    if (slideIdx < 25) return 2;
-    if (slideIdx < 34) return 3;
-    if (slideIdx < 43) return 4;
-    return 5;
-  };
-
-  class KeynoteAudio {
+  class SymphonicEngine {
     constructor() {
       this.ctx = null;
       this.master = null;
-      this.padOscs = [];
+      this.analyser = null;
+      this.fftData = null;
+      this.reverb = null;
       this.delay = null;
+      this.bassOsc = null;
+      this.padOscs = [];
       this.playing = false;
-      this.timer = null;
-      this.chord = ACT_CHORDS[0];
+      this.stepIdx = 0;
+      this.stepTimer = null;
+      this.volume = 0.72;
+      this.music = scenes[0].music;
+    }
+
+    createHallImpulse(ctx, seconds = 2.4, decay = 2.6) {
+      const rate = ctx.sampleRate;
+      const length = Math.floor(rate * seconds);
+      const impulse = ctx.createBuffer(2, length, rate);
+      for (let ch = 0; ch < 2; ch++) {
+        const data = impulse.getChannelData(ch);
+        for (let i = 0; i < length; i++) {
+          const env = Math.pow(1 - i / length, decay);
+          data[i] = (Math.random() * 2 - 1) * env * 0.55;
+        }
+      }
+      return impulse;
     }
 
     init() {
       if (this.ctx) return;
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
+
       this.ctx = new AC();
       this.master = this.ctx.createGain();
       this.master.gain.value = 0.0001;
-      this.master.connect(this.ctx.destination);
 
+      this.analyser = this.ctx.createAnalyser();
+      this.analyser.fftSize = 64;
+      this.fftData = new Uint8Array(this.analyser.frequencyBinCount);
+
+      /* Master compressor to keep rich 5-track mix clean */
+      const comp = this.ctx.createDynamicsCompressor();
+      comp.threshold.value = -16;
+      comp.knee.value = 18;
+      comp.ratio.value = 4;
+
+      this.master.connect(comp);
+      comp.connect(this.analyser);
+      this.analyser.connect(this.ctx.destination);
+
+      /* Algorithmic concert hall reverb */
+      this.reverb = this.ctx.createConvolver();
+      this.reverb.buffer = this.createHallImpulse(this.ctx, 2.5, 2.5);
+      const revGain = this.ctx.createGain();
+      revGain.gain.value = 0.44;
+      this.reverb.connect(revGain);
+      revGain.connect(this.master);
+
+      /* Ethereal delay bus */
       this.delay = this.ctx.createDelay(1.0);
-      this.delay.delayTime.value = 0.4;
+      this.delay.delayTime.value = 0.36;
       const fb = this.ctx.createGain();
-      fb.gain.value = 0.35;
-      const df = this.ctx.createBiquadFilter();
-      df.type = 'lowpass';
-      df.frequency.value = 1750;
-      this.delay.connect(df);
-      df.connect(fb);
+      fb.gain.value = 0.34;
+      const dFilter = this.ctx.createBiquadFilter();
+      dFilter.type = 'lowpass';
+      dFilter.frequency.value = 2100;
+      this.delay.connect(dFilter);
+      dFilter.connect(fb);
       fb.connect(this.delay);
-      df.connect(this.master);
+      dFilter.connect(this.reverb);
+      dFilter.connect(this.master);
 
-      const pf = this.ctx.createBiquadFilter();
-      pf.type = 'lowpass';
-      pf.frequency.value = 640;
-      const pg = this.ctx.createGain();
-      pg.gain.value = 0.14;
-      pf.connect(pg);
-      pg.connect(this.master);
+      /* Track 1: Warm Sub-Bass Cello Drone */
+      const bassFilter = this.ctx.createBiquadFilter();
+      bassFilter.type = 'lowpass';
+      bassFilter.frequency.value = 180;
+      const bassGain = this.ctx.createGain();
+      bassGain.gain.value = 0.28;
+      this.bassOsc = this.ctx.createOscillator();
+      this.bassOsc.type = 'triangle';
+      this.bassOsc.frequency.value = this.music.bass;
+      this.bassOsc.connect(bassFilter);
+      bassFilter.connect(bassGain);
+      bassGain.connect(this.master);
+      this.bassOsc.start();
 
-      for (let i = 0; i < 3; i++) {
-        const o = this.ctx.createOscillator();
-        o.type = i === 0 ? 'sine' : 'triangle';
-        o.frequency.value = this.chord[i] * 0.5;
-        o.detune.value = (i - 1) * 4;
-        o.connect(pf);
-        o.start();
-        this.padOscs.push(o);
+      /* Track 2: Lush Stereo Breathing Strings Pad (with LFO) */
+      const padFilter = this.ctx.createBiquadFilter();
+      padFilter.type = 'lowpass';
+      padFilter.frequency.value = 720;
+      padFilter.Q.value = 1.2;
+
+      const lfo = this.ctx.createOscillator();
+      const lfoGain = this.ctx.createGain();
+      lfo.frequency.value = 0.14;
+      lfoGain.gain.value = 260;
+      lfo.connect(lfoGain);
+      lfoGain.connect(padFilter.frequency);
+      lfo.start();
+
+      const padGain = this.ctx.createGain();
+      padGain.gain.value = 0.085;
+      padFilter.connect(padGain);
+      padGain.connect(this.reverb);
+      padGain.connect(this.master);
+
+      for (let i = 0; i < 4; i++) {
+        const osc = this.ctx.createOscillator();
+        osc.type = i % 2 === 0 ? 'sawtooth' : 'triangle';
+        osc.frequency.value = this.music.pad[i] || 220;
+        osc.detune.value = (i - 1.5) * 6.5;
+        osc.connect(padFilter);
+        osc.start();
+        this.padOscs.push(osc);
       }
     }
 
-    setAct(actIdx) {
-      this.chord = ACT_CHORDS[actIdx] || ACT_CHORDS[0];
-      if (!this.ctx || !this.padOscs.length) return;
+    setSceneMusic(musicObj) {
+      this.music = musicObj;
+      if (!this.ctx) return;
       const now = this.ctx.currentTime;
-      this.padOscs.forEach((o, i) => {
-        o.frequency.setTargetAtTime((this.chord[i] || this.chord[0]) * 0.5, now, 0.8);
+      if (this.bassOsc) {
+        this.bassOsc.frequency.setTargetAtTime(musicObj.bass, now, 0.85);
+      }
+      this.padOscs.forEach((osc, i) => {
+        osc.frequency.setTargetAtTime(musicObj.pad[i] || musicObj.pad[0], now, 0.9);
       });
     }
 
-    tickNote() {
-      if (!this.playing || !this.ctx) return;
+    playVoice(freq, dur, vol, type, useDelay) {
+      if (!this.ctx || !this.playing || !freq) return;
       const now = this.ctx.currentTime;
-      const freq = this.chord[Math.floor(Math.random() * this.chord.length)] * (Math.random() > 0.45 ? 2 : 1);
-      const o = this.ctx.createOscillator();
+      const osc = this.ctx.createOscillator();
       const g = this.ctx.createGain();
-      o.type = 'sine';
-      o.frequency.setValueAtTime(freq, now);
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+
       g.gain.setValueAtTime(0.0001, now);
-      g.gain.exponentialRampToValueAtTime(0.07, now + 0.04);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 2.7);
-      o.connect(g);
+      g.gain.linearRampToValueAtTime(vol, now + 0.025);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+      osc.connect(g);
+      g.connect(this.reverb);
+      if (useDelay) g.connect(this.delay);
       g.connect(this.master);
-      g.connect(this.delay);
-      o.start(now);
-      o.stop(now + 2.8);
-      this.timer = window.setTimeout(() => this.tickNote(), 1450 + Math.random() * 1900);
+      osc.start(now);
+      osc.stop(now + dur + 0.05);
     }
 
-    playTransition() {
-      if (!this.playing || !this.ctx) return;
+    playSubPulse(strength) {
+      if (!this.ctx || !this.playing || strength <= 0.05) return;
       const now = this.ctx.currentTime;
-      const o = this.ctx.createOscillator();
+      const osc = this.ctx.createOscillator();
       const g = this.ctx.createGain();
-      o.type = 'sine';
-      o.frequency.setValueAtTime(220, now);
-      o.frequency.exponentialRampToValueAtTime(440, now + 0.14);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(92, now);
+      osc.frequency.exponentialRampToValueAtTime(38, now + 0.16);
       g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(0.032, now + 0.04);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
-      o.connect(g);
+      g.gain.linearRampToValueAtTime(0.14 * strength, now + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+      osc.connect(g);
       g.connect(this.master);
-      o.start(now);
-      o.stop(now + 0.2);
+      osc.start(now);
+      osc.stop(now + 0.24);
+    }
+
+    playMorphSwell() {
+      if (!this.ctx || !this.playing) return;
+      const now = this.ctx.currentTime;
+      const dur = 0.65;
+      const bufLen = Math.floor(this.ctx.sampleRate * dur);
+      const buf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < bufLen; i++) {
+        d[i] = (Math.random() * 2 - 1) * Math.sin((i / bufLen) * Math.PI);
+      }
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      const filt = this.ctx.createBiquadFilter();
+      filt.type = 'bandpass';
+      filt.Q.value = 2.4;
+      filt.frequency.setValueAtTime(320, now);
+      filt.frequency.exponentialRampToValueAtTime(1600, now + dur * 0.6);
+      filt.frequency.exponentialRampToValueAtTime(420, now + dur);
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.075, now + 0.22);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      src.connect(filt);
+      filt.connect(g);
+      g.connect(this.reverb);
+      src.start(now);
+    }
+
+    tickSequencer() {
+      if (!this.playing || !this.ctx) return;
+      const m = this.music;
+      /* Track 3: Arpeggiator */
+      const arpFreq = m.arp[this.stepIdx % m.arp.length];
+      this.playVoice(arpFreq, 0.72, 0.055, 'triangle', true);
+
+      /* Track 4: Melodic Crystalline Lead every 2 steps */
+      if (this.stepIdx % 2 === 0) {
+        const melIdx = (this.stepIdx / 2) % m.melody.length;
+        const melFreq = m.melody[melIdx];
+        if (melFreq > 0) {
+          this.playVoice(melFreq, 2.2, 0.095, 'sine', true);
+          this.playVoice(melFreq * 2, 1.4, 0.022, 'sine', false);
+        }
+      }
+
+      /* Track 5: Cinematic rhythmic sub-pulse on downbeats */
+      if (this.stepIdx % 4 === 0) {
+        this.playSubPulse(m.pulse);
+      }
+
+      this.stepIdx += 1;
+      this.stepTimer = window.setTimeout(() => this.tickSequencer(), m.tempo);
+    }
+
+    setVolume(v) {
+      this.volume = Math.max(0, Math.min(1, v));
+      if (this.ctx && this.playing) {
+        this.master.gain.setTargetAtTime(0.55 * this.volume, this.ctx.currentTime, 0.12);
+      }
+    }
+
+    getEnergy() {
+      if (!this.analyser || !this.playing || !this.fftData) return 0;
+      this.analyser.getByteFrequencyData(this.fftData);
+      let sum = 0;
+      for (let i = 0; i < 10; i++) sum += this.fftData[i];
+      return sum / (10 * 255);
     }
 
     toggle() {
@@ -179,24 +309,24 @@
       const now = this.ctx.currentTime;
       if (this.playing) {
         this.playing = false;
-        window.clearTimeout(this.timer);
+        window.clearTimeout(this.stepTimer);
         this.master.gain.setTargetAtTime(0.0001, now, 0.25);
       } else {
         this.playing = true;
-        this.master.gain.setTargetAtTime(0.42, now, 0.45);
-        this.setAct(getActIndex(current));
-        this.tickNote();
+        this.master.gain.setTargetAtTime(0.55 * this.volume, now, 0.45);
+        this.setSceneMusic(scenes[Math.round(currentProgress)].music);
+        this.tickSequencer();
       }
       return this.playing;
     }
   }
 
-  const audio = new KeynoteAudio();
+  const audio = new SymphonicEngine();
 
   const syncAudioUI = (on) => {
     btnAudio.classList.toggle('is-active', on);
     btnAudio.setAttribute('aria-pressed', String(on));
-    audioLabel.textContent = on ? '原声：开' : '原声';
+    audioLabel.textContent = on ? '原声：开' : '原声：关';
   };
 
   btnAudio.addEventListener('click', () => {
@@ -204,1204 +334,871 @@
     syncAudioUI(audio.toggle());
   });
 
-  /* =========================================================
-     2. Global Seamless Morphing Background Canvas
-     ========================================================= */
-  let bgW = 0;
-  let bgH = 0;
-  let bgDarkBlend = 1;
-  const BG_COUNT = window.innerWidth < 768 ? 38 : 72;
-  const bgNodes = Array.from({ length: BG_COUNT }, (_, i) => ({
-    angle: (i / BG_COUNT) * Math.PI * 2,
-    radius: 0.18 + ((i * 37) % 100) / 145,
-    speed: (0.0008 + ((i * 19) % 10) * 0.00014) * (i % 2 === 0 ? 1 : -1),
-    x: ((i * 73) % 100) / 100,
-    y: ((i * 41) % 100) / 100,
-    cx: 0,
-    cy: 0,
-    init: false,
-    size: 1.2 + (i % 3) * 0.6,
-    phase: i * 0.45
-  }));
+  audioVolume.addEventListener('input', (e) => {
+    audio.setVolume(Number(e.target.value) / 100);
+  });
 
-  const drawSnowflake = (c, cx, cy, r, rot, alpha = 1) => {
-    c.save();
-    c.translate(cx, cy);
-    c.rotate(rot);
-    c.globalAlpha = alpha;
-    const g = c.createLinearGradient(-r, -r, r, r);
-    g.addColorStop(0, '#7dd3fc');
-    g.addColorStop(0.5, '#a5b4fc');
-    g.addColorStop(1, '#c4b5fd');
-    c.strokeStyle = g;
-    c.fillStyle = g;
-    c.lineCap = 'round';
-    c.lineJoin = 'round';
-
-    for (let i = 0; i < 6; i++) {
-      c.save();
-      c.rotate((i * Math.PI) / 3);
-      c.lineWidth = Math.max(1.4, r * 0.02);
-      c.beginPath();
-      c.moveTo(0, 0);
-      c.lineTo(0, -r);
-      c.stroke();
-
-      const b1 = r * 0.44;
-      const b2 = r * 0.7;
-      c.lineWidth = Math.max(1.1, r * 0.016);
-      c.beginPath();
-      c.moveTo(-r * 0.14, -b1 + r * 0.1);
-      c.lineTo(0, -b1);
-      c.lineTo(r * 0.14, -b1 + r * 0.1);
-      c.moveTo(-r * 0.18, -b2 + r * 0.13);
-      c.lineTo(0, -b2);
-      c.lineTo(r * 0.18, -b2 + r * 0.13);
-      c.stroke();
-      c.restore();
-    }
-
-    c.lineWidth = Math.max(1.1, r * 0.015);
-    c.beginPath();
-    for (let i = 0; i < 6; i++) {
-      const a = (i * Math.PI) / 3 - Math.PI / 6;
-      const x = Math.cos(a) * r * 0.25;
-      const y = Math.sin(a) * r * 0.25;
-      if (i === 0) c.moveTo(x, y);
-      else c.lineTo(x, y);
-    }
-    c.closePath();
-    c.stroke();
-    c.restore();
-  };
-
-  const resizeBg = () => {
-    if (!bgCtx) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    bgW = window.innerWidth;
-    bgH = window.innerHeight;
-    bgCanvas.width = Math.floor(bgW * dpr);
-    bgCanvas.height = Math.floor(bgH * dpr);
-    bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  };
-
-  const renderBg = (time) => {
-    if (!bgCtx) return;
-    const t = time * 0.001;
-    const s = slides[current];
-    const mode = s.visual;
-    const targetDark = s.theme === 'dark' ? 1 : 0;
-    bgDarkBlend += (targetDark - bgDarkBlend) * 0.08;
-
-    bgCtx.clearRect(0, 0, bgW, bgH);
-    const cx = bgW * 0.5;
-    const cy = bgH * 0.5;
-    const minD = Math.min(bgW, bgH);
-
-    /* Ambient center glow */
-    if (bgDarkBlend > 0.04) {
-      const glow = bgCtx.createRadialGradient(cx, cy, 0, cx, cy, minD * 0.62);
-      glow.addColorStop(0, `rgba(125,211,252,${(0.1 * bgDarkBlend).toFixed(4)})`);
-      glow.addColorStop(0.48, `rgba(196,181,253,${(0.05 * bgDarkBlend).toFixed(4)})`);
-      glow.addColorStop(1, 'rgba(0,0,0,0)');
-      bgCtx.fillStyle = glow;
-      bgCtx.fillRect(0, 0, bgW, bgH);
-    }
-
-    /* Mode-specific monumental geometry */
-    if (mode === 'cover' || mode === 'finale') {
-      const rScale = mode === 'finale' ? 0.34 : 0.28;
-      for (let k = 1; k <= 3; k++) {
-        bgCtx.beginPath();
-        bgCtx.arc(cx, cy, minD * (rScale * 0.65 + k * 0.095), 0, Math.PI * 2);
-        bgCtx.strokeStyle = k % 2 === 0 ? 'rgba(196,181,253,0.14)' : 'rgba(125,211,252,0.16)';
-        bgCtx.lineWidth = 1;
-        bgCtx.stroke();
+  const drawFFT = () => {
+    if (!fftCtx) return;
+    fftCtx.clearRect(0, 0, 36, 16);
+    const bars = 6;
+    const gap = 2;
+    const bw = (36 - gap * (bars - 1)) / bars;
+    for (let i = 0; i < bars; i++) {
+      let val = 0.18;
+      if (audio.playing && audio.fftData) {
+        val = Math.max(0.18, (audio.fftData[i * 2 + 1] || 0) / 255);
       }
-      drawSnowflake(bgCtx, cx, cy, minD * rScale, t * (Math.PI * 2 / 60), mode === 'finale' ? 0.26 : 0.18);
-    } else if (mode === 'eliza-wave') {
-      bgCtx.lineWidth = 1.4;
-      for (let w = 0; w < 3; w++) {
-        bgCtx.beginPath();
-        for (let x = 0; x <= bgW; x += 18) {
-          const y = cy + Math.sin(x * 0.012 + t * (1.8 + w * 0.4) + w) * (36 + w * 18) * Math.sin((x / bgW) * Math.PI);
-          if (x === 0) bgCtx.moveTo(x, y);
-          else bgCtx.lineTo(x, y);
-        }
-        bgCtx.strokeStyle = w === 0 ? 'rgba(125,211,252,0.28)' : 'rgba(196,181,253,0.16)';
-        bgCtx.stroke();
-      }
-    } else if (mode === 'attention-arcs') {
-      bgCtx.lineWidth = 1.1;
-      for (let a = 0; a < 9; a++) {
-        const sx = bgW * (0.1 + (a / 8) * 0.8);
-        const ex = bgW * (0.1 + (((a * 3 + 2) % 9) / 8) * 0.8);
-        const my = cy + Math.sin(t + a) * minD * 0.24;
-        bgCtx.beginPath();
-        bgCtx.moveTo(sx, bgH * 0.88);
-        bgCtx.quadraticCurveTo((sx + ex) * 0.5, my, ex, bgH * 0.14);
-        bgCtx.strokeStyle = a % 2 === 0 ? 'rgba(125,211,252,0.16)' : 'rgba(196,181,253,0.13)';
-        bgCtx.stroke();
-      }
-    } else if (mode === 'blueprint' || mode === 'grid-rigid' || mode === 'chess-grid') {
-      const gap = mode === 'chess-grid' ? 68 : 54;
-      bgCtx.strokeStyle = bgDarkBlend > 0.5 ? 'rgba(125,211,252,0.06)' : 'rgba(29,29,31,0.06)';
-      bgCtx.lineWidth = 1;
-      for (let x = (t * 8) % gap; x < bgW; x += gap) {
-        bgCtx.beginPath();
-        bgCtx.moveTo(x, 0);
-        bgCtx.lineTo(x, bgH);
-        bgCtx.stroke();
-      }
-      for (let y = (t * 8) % gap; y < bgH; y += gap) {
-        bgCtx.beginPath();
-        bgCtx.moveTo(0, y);
-        bgCtx.lineTo(bgW, y);
-        bgCtx.stroke();
-      }
-    } else if (mode === 'horizon-cols') {
-      bgCtx.lineWidth = 1;
-      for (let c = 1; c < 12; c++) {
-        const lx = (bgW / 12) * c;
-        bgCtx.beginPath();
-        bgCtx.moveTo(lx, 0);
-        bgCtx.lineTo(lx, bgH);
-        bgCtx.strokeStyle = `rgba(125,211,252,${(0.05 + Math.sin(t + c) * 0.02).toFixed(4)})`;
-        bgCtx.stroke();
-      }
-    }
-
-    /* Smooth morphing starfield / node cloud */
-    const pts = [];
-    for (let i = 0; i < bgNodes.length; i++) {
-      const n = bgNodes[i];
-      n.angle += n.speed;
-      let tx;
-      let ty;
-
-      if (mode === 'finale' || mode === 'converge' || mode === 'pulse-core') {
-        const pull = mode === 'finale' ? 0.52 : 0.68;
-        const r = minD * n.radius * (pull + Math.sin(t + n.phase) * 0.06);
-        tx = cx + Math.cos(n.angle * 1.6) * r;
-        ty = cy + Math.sin(n.angle * 1.6) * r;
-      } else if (mode === 'orbit-burst' || mode === 'react-ring') {
-        const r = minD * (0.2 + n.radius * 0.62);
-        tx = cx + Math.cos(n.angle * 2.1) * r * 1.3;
-        ty = cy + Math.sin(n.angle * 2.1) * r * 0.8;
-      } else if (mode === 'horizon-cols') {
-        tx = ((i % 11) + 1) * (bgW / 12);
-        ty = ((n.y + t * 0.02) % 1) * bgH;
-      } else {
-        tx = ((n.x + Math.sin(t * 0.15 + n.phase) * 0.03 + 1) % 1) * bgW;
-        ty = ((n.y + Math.cos(t * 0.13 + n.phase) * 0.03 + 1) % 1) * bgH;
-      }
-
-      if (!n.init) {
-        n.cx = tx;
-        n.cy = ty;
-        n.init = true;
-      } else {
-        n.cx += (tx - n.cx) * 0.055;
-        n.cy += (ty - n.cy) * 0.055;
-      }
-      pts.push({ x: n.cx, y: n.cy, size: n.size, phase: n.phase });
-    }
-
-    const maxD = 128;
-    bgCtx.lineWidth = 0.85;
-    for (let i = 0; i < pts.length; i++) {
-      const p1 = pts[i];
-      for (let j = i + 1; j < pts.length; j++) {
-        const p2 = pts[j];
-        const dx = p1.x - p2.x;
-        const dy = p1.y - p2.y;
-        const d2 = dx * dx + dy * dy;
-        if (d2 < maxD * maxD) {
-          const a = (1 - Math.sqrt(d2) / maxD) * (bgDarkBlend > 0.5 ? 0.18 : 0.09);
-          bgCtx.beginPath();
-          bgCtx.moveTo(p1.x, p1.y);
-          bgCtx.lineTo(p2.x, p2.y);
-          bgCtx.strokeStyle = i % 2 === 0
-            ? `rgba(125,211,252,${a.toFixed(3)})`
-            : `rgba(196,181,253,${a.toFixed(3)})`;
-          bgCtx.stroke();
-        }
-      }
-    }
-
-    for (let i = 0; i < pts.length; i++) {
-      const p = pts[i];
-      const pulse = 0.5 + Math.sin(t * 2 + p.phase) * 0.45;
-      bgCtx.beginPath();
-      bgCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-      bgCtx.fillStyle = bgDarkBlend > 0.5
-        ? `rgba(125,211,252,${(pulse * 0.65).toFixed(3)})`
-        : `rgba(41,151,255,${(pulse * 0.32).toFixed(3)})`;
-      bgCtx.fill();
+      const bh = val * 14;
+      fftCtx.fillStyle = i % 2 === 0 ? '#7dd3fc' : '#c4b5fd';
+      fftCtx.fillRect(i * (bw + gap), 16 - bh, bw, bh);
     }
   };
 
   /* =========================================================
-     3. Interactive Live Demo Canvas Mount (7 Playable Slides)
+     2. 8 Procedural 3D Mathematical Sculptures (24,000 pts each)
      ========================================================= */
-  const mountInteractiveDemo = (type, canvas, controlsEl) => {
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return () => {};
-
-    let w = 0;
-    let h = 0;
-    let raf = 0;
-
-    const resize = () => {
-      const r = canvas.parentElement.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = Math.max(260, r.width);
-      h = Math.max(220, r.height);
-      canvas.width = Math.floor(w * dpr);
-      canvas.height = Math.floor(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resize();
-
-    const addBtn = (label, active, cb) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = `demo-btn${active ? ' is-active' : ''}`;
-      b.textContent = label;
-      b.addEventListener('click', cb);
-      controlsEl.appendChild(b);
+  const generateShape = (type, N) => {
+    const arr = new Float32Array(N * 3);
+    const rand = (seed) => {
+      const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+      return x - Math.floor(x);
     };
 
-    /* Per-demo local state */
-    const st = {
-      /* Shakey */
-      cols: 12, rows: 7, start: { c: 1, r: 5 }, goal: { c: 10, r: 1 },
-      walls: new Set(['4,1', '4,2', '4,3', '4,4', '7,2', '7,3', '7,4', '7,5']),
-      path: [], bot: 0,
-      /* AlphaGo */
-      gSize: 9,
-      stones: [{ c: 2, r: 2, color: 'b' }, { c: 6, r: 2, color: 'w' }, { c: 6, r: 6, color: 'b' }, { c: 2, r: 6, color: 'w' }, { c: 4, r: 4, color: 'b' }, { c: 5, r: 3, color: 'w' }],
-      nextColor: 'b',
-      /* Transformer */
-      tokens: ['七十年', '引擎', '读懂', '一句话', '让', '它', '完成'],
-      activeTok: 5, autoTok: true,
-      weights: [
-        [0.44, 0.24, 0.1, 0.08, 0.04, 0.04, 0.06],
-        [0.18, 0.44, 0.14, 0.08, 0.04, 0.08, 0.04],
-        [0.05, 0.22, 0.3, 0.28, 0.05, 0.05, 0.05],
-        [0.04, 0.1, 0.34, 0.35, 0.05, 0.06, 0.06],
-        [0.05, 0.14, 0.12, 0.18, 0.22, 0.16, 0.13],
-        [0.08, 0.46, 0.1, 0.08, 0.05, 0.15, 0.08],
-        [0.06, 0.2, 0.15, 0.24, 0.08, 0.15, 0.12]
-      ],
-      /* ReAct */
-      reactStep: 0, reactAuto: true,
-      /* Functions */
-      toolIdx: 0,
-      tools: [
-        { intent: '查证资料', fn: 'search()', json: '{ "tool": "search", "query": "MCP" }' },
-        { intent: '整理日程', fn: 'calendar()', json: '{ "tool": "calendar", "action": "align" }' },
-        { intent: '修改页面', fn: 'editFile()', json: '{ "tool": "edit", "file": "index.html" }' },
-        { intent: '推送部署', fn: 'deploy()', json: '{ "tool": "git_push", "branch": "main" }' }
-      ],
-      /* MCP */
-      mcpOn: true, mcpMorph: 1,
-      /* Computer Use */
-      curX: 0.25, curY: 0.3,
-      /* Anatomy */
-      organ: 0,
-      organs: [
-        { name: '推理大脑', desc: '理解隐含意图与逻辑推演', x: 0.5, y: 0.48 },
-        { name: '分层记忆', desc: '长期偏好与跨日上下文延续', x: 0.2, y: 0.26 },
-        { name: '规划中枢', desc: '拆解子步骤并动态追踪闭环', x: 0.8, y: 0.26 },
-        { name: '标准工具', desc: '检索、编码、操作与部署之手', x: 0.2, y: 0.72 },
-        { name: '克制边界', desc: '隐私专属，未知直说，做完即停', x: 0.8, y: 0.72 }
-      ]
-    };
+    for (let i = 0; i < N; i++) {
+      const idx = i * 3;
+      const u = i / N;
+      const r1 = rand(i * 1.13 + 1);
+      const r2 = rand(i * 2.37 + 7);
+      const r3 = rand(i * 3.71 + 19);
+      let x = 0;
+      let y = 0;
+      let z = 0;
 
-    const solveAStar = () => {
-      const key = (c, r) => `${c},${r}`;
-      const open = [{ c: st.start.c, r: st.start.r, f: 0 }];
-      const came = new Map();
-      const g = new Map([[key(st.start.c, st.start.r), 0]]);
-      const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-      while (open.length) {
-        open.sort((a, b) => a.f - b.f);
-        const cur = open.shift();
-        if (cur.c === st.goal.c && cur.r === st.goal.r) {
-          const p = [];
-          let n = cur;
-          while (n) {
-            p.unshift({ c: n.c, r: n.r });
-            n = came.get(key(n.c, n.r));
-          }
-          st.path = p;
-          return;
+      if (type === 'galaxy') {
+        if (i < N * 0.72) {
+          const arm = i % 3;
+          const dist = Math.pow(r1, 0.72) * 2.35;
+          const angle = dist * 2.4 + (arm * Math.PI * 2) / 3 + (r2 - 0.5) * 0.45;
+          x = Math.cos(angle) * dist;
+          z = Math.sin(angle) * dist;
+          y = (r3 - 0.5) * 0.28 * (1 - dist / 2.6);
+        } else {
+          const a = r1 * Math.PI * 2;
+          const ringR = 1.65 + (i % 2) * 0.65 + (r2 - 0.5) * 0.04;
+          x = Math.cos(a) * ringR;
+          y = Math.sin(a) * ringR * 0.42;
+          z = Math.sin(a) * ringR * 0.9;
         }
-        for (const [dc, dr] of dirs) {
-          const nc = cur.c + dc;
-          const nr = cur.r + dr;
-          const nk = key(nc, nr);
-          if (nc < 0 || nc >= st.cols || nr < 0 || nr >= st.rows || st.walls.has(nk)) continue;
-          const ng = (g.get(key(cur.c, cur.r)) ?? Infinity) + 1;
-          if (ng < (g.get(nk) ?? Infinity)) {
-            came.set(nk, cur);
-            g.set(nk, ng);
-            open.push({ c: nc, r: nr, f: ng + Math.abs(nc - st.goal.c) + Math.abs(nr - st.goal.r) });
-          }
-        }
-      }
-      st.path = [];
-    };
-
-    if (type === 'shakey') solveAStar();
-
-    const rebuildControls = () => {
-      controlsEl.innerHTML = '';
-      if (type === 'shakey') {
-        addBtn('重置障碍', false, () => {
-          st.walls = new Set(['4,1', '4,2', '4,3', '4,4', '7,2', '7,3', '7,4', '7,5']);
-          solveAStar();
-        });
-        addBtn('清空障碍', false, () => {
-          st.walls.clear();
-          solveAStar();
-        });
-      } else if (type === 'alphago') {
-        addBtn('重置棋盘', false, () => {
-          st.stones = st.stones.slice(0, 6);
-          st.nextColor = 'b';
-        });
-      } else if (type === 'react') {
-        addBtn('手动步进', false, () => {
-          st.reactAuto = false;
-          st.reactStep = (st.reactStep + 1) % 3;
-          rebuildControls();
-        });
-        addBtn(st.reactAuto ? '自动循环中' : '恢复自动', st.reactAuto, () => {
-          st.reactAuto = true;
-          rebuildControls();
-        });
-      } else if (type === 'functions') {
-        st.tools.forEach((tool, i) => {
-          addBtn(tool.intent, i === st.toolIdx, () => {
-            st.toolIdx = i;
-            rebuildControls();
-          });
-        });
-      } else if (type === 'mcp') {
-        addBtn('协议前：M×N 蛛网', !st.mcpOn, () => { st.mcpOn = false; rebuildControls(); });
-        addBtn('MCP 后：通用总线', st.mcpOn, () => { st.mcpOn = true; rebuildControls(); });
-      } else if (type === 'anatomy') {
-        st.organs.forEach((o, i) => {
-          addBtn(o.name, i === st.organ, () => { st.organ = i; rebuildControls(); });
-        });
-      }
-    };
-    rebuildControls();
-
-    const onMove = (e) => {
-      if (type !== 'transformer') return;
-      const r = canvas.getBoundingClientRect();
-      const padX = Math.max(48, w * 0.1);
-      const gap = (w - padX * 2) / (st.tokens.length - 1);
-      st.autoTok = false;
-      st.activeTok = Math.max(0, Math.min(st.tokens.length - 1, Math.round((e.clientX - r.left - padX) / gap)));
-    };
-    const onLeave = () => { if (type === 'transformer') st.autoTok = true; };
-
-    const onClick = (e) => {
-      const r = canvas.getBoundingClientRect();
-      const mx = e.clientX - r.left;
-      const my = e.clientY - r.top;
-
-      if (type === 'shakey') {
-        const cell = Math.min((w - 64) / st.cols, (h - 66) / st.rows);
-        const ox = (w - cell * st.cols) * 0.5;
-        const oy = (h - cell * st.rows) * 0.5 - 8;
-        const c = Math.floor((mx - ox) / cell);
-        const row = Math.floor((my - oy) / cell);
-        if (c >= 0 && c < st.cols && row >= 0 && row < st.rows) {
-          if ((c === st.start.c && row === st.start.r) || (c === st.goal.c && row === st.goal.r)) return;
-          const k = `${c},${row}`;
-          if (st.walls.has(k)) st.walls.delete(k);
-          else st.walls.add(k);
-          solveAStar();
+      } else if (type === 'shakey') {
+        if (i < N * 0.55) {
+          /* 3D architectural maze grid floor */
+          const gx = Math.floor(r1 * 12) - 5.5;
+          const gz = Math.floor(r2 * 12) - 5.5;
+          const wall = ((Math.abs(gx) % 2 < 0.6 && gz > -3 && gz < 3) || (Math.abs(gz) % 3 < 0.6 && gx > -2)) ? 1 : 0;
+          x = (gx + (r3 - 0.5) * 0.9) * 0.34;
+          z = (gz + (rand(i * 5.1) - 0.5) * 0.9) * 0.34;
+          y = wall ? -0.9 + r3 * 0.75 : -0.92;
+        } else if (i < N * 0.85) {
+          /* Floating Perception-Planning-Action 3D Pyramid */
+          const verts = [
+            [0, 1.35, 0],
+            [-1.1, -0.2, 0.95],
+            [1.1, -0.2, 0.95],
+            [0, -0.2, -1.2]
+          ];
+          const edges = [[0, 1], [0, 2], [0, 3], [1, 2], [2, 3], [3, 1]];
+          const e = edges[i % edges.length];
+          const t = r1;
+          x = verts[e[0]][0] + (verts[e[1]][0] - verts[e[0]][0]) * t + (r2 - 0.5) * 0.06;
+          y = verts[e[0]][1] + (verts[e[1]][1] - verts[e[0]][1]) * t + (r3 - 0.5) * 0.06;
+          z = verts[e[0]][2] + (verts[e[1]][2] - verts[e[0]][2]) * t + (rand(i * 4.3) - 0.5) * 0.06;
+        } else {
+          /* Glowing A* zigzag path ribbon */
+          const s = (u - 0.85) / 0.15;
+          x = -1.7 + s * 3.4;
+          z = Math.sin(s * Math.PI * 3) * 1.1;
+          y = -0.65 + (r1 - 0.5) * 0.08;
         }
       } else if (type === 'alphago') {
-        const size = Math.min(w, h) - 68;
-        const step = size / (st.gSize - 1);
-        const ox = (w - size) * 0.5;
-        const oy = (h - size) * 0.5 - 6;
-        const c = Math.round((mx - ox) / step);
-        const row = Math.round((my - oy) / step);
-        if (c >= 0 && c < st.gSize && row >= 0 && row < st.gSize) {
-          if (!st.stones.some((s) => s.c === c && s.r === row)) {
-            st.stones.push({ c, r: row, color: st.nextColor });
-            st.nextColor = st.nextColor === 'b' ? 'w' : 'b';
+        if (i < N * 0.52) {
+          /* 19x19 Go board 3D lattice */
+          const line = i % 19;
+          const pos = (line / 18 - 0.5) * 3.2;
+          const along = (r1 - 0.5) * 3.2;
+          if (i % 2 === 0) {
+            x = pos;
+            z = along;
+          } else {
+            x = along;
+            z = pos;
           }
+          y = -0.65 + (r2 - 0.5) * 0.02;
+        } else if (i < N * 0.82) {
+          /* MCTS Probability Pillars rising from board (Move 37 tallest!) */
+          const pillars = [
+            { px: 0.45, pz: -0.35, h: 2.35, rad: 0.16 },
+            { px: -0.75, pz: 0.55, h: 1.35, rad: 0.14 },
+            { px: 0.95, pz: 0.65, h: 1.05, rad: 0.13 },
+            { px: -0.55, pz: -0.85, h: 1.25, rad: 0.14 },
+            { px: 0.1, pz: 0.9, h: 0.85, rad: 0.12 }
+          ];
+          const p = pillars[i % pillars.length];
+          const a = r1 * Math.PI * 2;
+          const rad = Math.sqrt(r2) * p.rad;
+          x = p.px + Math.cos(a) * rad;
+          z = p.pz + Math.sin(a) * rad;
+          y = -0.65 + r3 * p.h;
+        } else {
+          /* Orbital MCTS search branches above Move 37 */
+          const a = r1 * Math.PI * 2;
+          const rad = 0.25 + r2 * 1.35;
+          x = 0.45 + Math.cos(a) * rad;
+          z = -0.35 + Math.sin(a) * rad;
+          y = 1.65 - rad * 0.55 + (r3 - 0.5) * 0.12;
         }
-      } else if (type === 'anatomy') {
-        st.organs.forEach((o, i) => {
-          const dx = mx - o.x * w;
-          const dy = my - o.y * h;
-          if (dx * dx + dy * dy < 42 * 42) {
-            st.organ = i;
-            rebuildControls();
-          }
-        });
-      }
-    };
-
-    canvas.addEventListener('pointermove', onMove);
-    canvas.addEventListener('pointerleave', onLeave);
-    canvas.addEventListener('click', onClick);
-    window.addEventListener('resize', resize);
-
-    const draw = (time) => {
-      const t = time * 0.001;
-      ctx.clearRect(0, 0, w, h);
-
-      if (type === 'shakey') {
-        const cell = Math.min((w - 64) / st.cols, (h - 66) / st.rows);
-        const ox = (w - cell * st.cols) * 0.5;
-        const oy = (h - cell * st.rows) * 0.5 - 8;
-
-        for (let r = 0; r < st.rows; r++) {
-          for (let c = 0; c < st.cols; c++) {
-            const x = ox + c * cell;
-            const y = oy + r * cell;
-            const wall = st.walls.has(`${c},${r}`);
-            ctx.fillStyle = wall ? 'rgba(196,181,253,0.28)' : 'rgba(255,255,255,0.035)';
-            ctx.strokeStyle = wall ? 'rgba(196,181,253,0.68)' : 'rgba(255,255,255,0.09)';
-            ctx.beginPath();
-            drawRoundRect(ctx, x + 2, y + 2, cell - 4, cell - 4, 6);
-            ctx.fill();
-            ctx.stroke();
-          }
-        }
-        if (st.path.length > 1) {
-          ctx.beginPath();
-          st.path.forEach((p, i) => {
-            const px = ox + (p.c + 0.5) * cell;
-            const py = oy + (p.r + 0.5) * cell;
-            if (i === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
-          });
-          ctx.strokeStyle = '#7dd3fc';
-          ctx.lineWidth = 3;
-          ctx.stroke();
-
-          st.bot = (st.bot + 0.03) % (st.path.length - 1);
-          const seg = Math.floor(st.bot);
-          const f = st.bot - seg;
-          const p1 = st.path[seg];
-          const p2 = st.path[seg + 1] || p1;
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.arc(ox + (p1.c + (p2.c - p1.c) * f + 0.5) * cell, oy + (p1.r + (p2.r - p1.r) * f + 0.5) * cell, cell * 0.22, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.fillStyle = '#7dd3fc';
-        ctx.beginPath();
-        ctx.arc(ox + (st.start.c + 0.5) * cell, oy + (st.start.r + 0.5) * cell, cell * 0.24, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#c4b5fd';
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.arc(ox + (st.goal.c + 0.5) * cell, oy + (st.goal.r + 0.5) * cell, cell * 0.28 + Math.sin(t * 4) * 2, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.fillStyle = 'rgba(245,245,247,0.72)';
-        ctx.font = '600 12px -apple-system, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(st.path.length ? `最优规划步数：${st.path.length - 1} 步` : '通路被封堵，请点击障碍移除', w * 0.5, h - 14);
-      } else if (type === 'alphago') {
-        const size = Math.min(w, h) - 68;
-        const step = size / (st.gSize - 1);
-        const ox = (w - size) * 0.5;
-        const oy = (h - size) * 0.5 - 6;
-
-        ctx.strokeStyle = 'rgba(255,255,255,0.18)';
-        ctx.lineWidth = 1;
-        for (let i = 0; i < st.gSize; i++) {
-          ctx.beginPath();
-          ctx.moveTo(ox + i * step, oy);
-          ctx.lineTo(ox + i * step, oy + size);
-          ctx.moveTo(ox, oy + i * step);
-          ctx.lineTo(ox + size, oy + i * step);
-          ctx.stroke();
-        }
-        [{ c: 4, r: 2, p: 0.9 }, { c: 3, r: 5, p: 0.72 }, { c: 7, r: 4, p: 0.6 }].forEach((cand, i) => {
-          if (st.stones.some((s) => s.c === cand.c && s.r === cand.r)) return;
-          const hx = ox + cand.c * step;
-          const hy = oy + cand.r * step;
-          const rad = step * (0.5 + Math.sin(t * 2.5 + i) * 0.1);
-          const g = ctx.createRadialGradient(hx, hy, 2, hx, hy, rad);
-          g.addColorStop(0, `rgba(125,211,252,${(cand.p * 0.68).toFixed(2)})`);
-          g.addColorStop(1, 'rgba(196,181,253,0)');
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(hx, hy, rad, 0, Math.PI * 2);
-          ctx.fill();
-        });
-        st.stones.forEach((s, i) => {
-          ctx.beginPath();
-          ctx.arc(ox + s.c * step, oy + s.r * step, step * 0.36, 0, Math.PI * 2);
-          ctx.fillStyle = s.color === 'b' ? '#161822' : '#eef2fa';
-          ctx.fill();
-          ctx.strokeStyle = i === st.stones.length - 1 ? '#7dd3fc' : 'rgba(255,255,255,0.38)';
-          ctx.lineWidth = i === st.stones.length - 1 ? 2.2 : 1.2;
-          ctx.stroke();
-        });
       } else if (type === 'transformer') {
-        if (st.autoTok) st.activeTok = Math.floor(t * 0.65) % st.tokens.length;
-        const n = st.tokens.length;
-        const topY = h * 0.25;
-        const botY = h * 0.75;
-        const padX = Math.max(48, w * 0.1);
-        const gap = (w - padX * 2) / (n - 1);
-        const sx = padX + st.activeTok * gap;
-        const wts = st.weights[st.activeTok];
-
-        for (let j = 0; j < n; j++) {
-          const dx = padX + j * gap;
-          const wt = wts[j];
-          const g = ctx.createLinearGradient(sx, topY, dx, botY);
-          g.addColorStop(0, `rgba(125,211,252,${Math.min(1, wt * 2.3).toFixed(2)})`);
-          g.addColorStop(1, `rgba(196,181,253,${Math.min(1, wt * 2.1).toFixed(2)})`);
-          ctx.beginPath();
-          ctx.moveTo(sx, topY + 18);
-          ctx.bezierCurveTo(sx, h * 0.5, dx, h * 0.5, dx, botY - 18);
-          ctx.strokeStyle = g;
-          ctx.lineWidth = 1.2 + wt * 11;
-          ctx.stroke();
+        if (i < N * 0.42) {
+          /* Central Neural Heart Sphere */
+          const phi = Math.acos(2 * r1 - 1);
+          const theta = r2 * Math.PI * 2;
+          const rad = 0.92 + (r3 - 0.5) * 0.14;
+          x = rad * Math.sin(phi) * Math.cos(theta);
+          y = rad * Math.cos(phi);
+          z = rad * Math.sin(phi) * Math.sin(theta);
+        } else if (i < N * 0.76) {
+          /* Dual Interlocking 3D Attention Tori */
+          const major = 1.65;
+          const minor = 0.24;
+          const a = r1 * Math.PI * 2;
+          const b = r2 * Math.PI * 2;
+          const tx = (major + minor * Math.cos(b)) * Math.cos(a);
+          const ty = minor * Math.sin(b);
+          const tz = (major + minor * Math.cos(b)) * Math.sin(a);
+          if (i % 2 === 0) {
+            x = tx;
+            y = ty * 0.7 + tz * 0.5;
+            z = tz * 0.85 - ty * 0.5;
+          } else {
+            x = tx * 0.7 - ty * 0.7;
+            y = tz;
+            z = tx * 0.7 + ty * 0.7;
+          }
+        } else {
+          /* 3D Self-Attention Arcs spanning across the sphere */
+          const arcId = i % 24;
+          const a1 = (arcId / 24) * Math.PI * 2;
+          const a2 = a1 + Math.PI * 0.78;
+          const t = r1;
+          const sx = Math.cos(a1) * 1.65;
+          const sz = Math.sin(a1) * 1.65;
+          const ex = Math.cos(a2) * 1.65;
+          const ez = Math.sin(a2) * 1.65;
+          x = sx + (ex - sx) * t;
+          z = sz + (ez - sz) * t;
+          y = Math.sin(t * Math.PI) * (arcId % 2 === 0 ? 1.15 : -1.15) + (r2 - 0.5) * 0.05;
         }
-        st.tokens.forEach((tok, idx) => {
-          const x = padX + idx * gap;
-          [topY, botY].forEach((y, row) => {
-            const hl = row === 0 ? idx === st.activeTok : wts[idx] > 0.2;
-            ctx.fillStyle = hl ? 'rgba(41,151,255,0.24)' : 'rgba(255,255,255,0.06)';
-            ctx.strokeStyle = hl ? '#7dd3fc' : 'rgba(255,255,255,0.16)';
-            ctx.lineWidth = hl ? 1.8 : 1;
-            ctx.beginPath();
-            drawRoundRect(ctx, x - 32, y - 15, 64, 30, 15);
-            ctx.fill();
-            ctx.stroke();
-            ctx.fillStyle = hl ? '#ffffff' : 'rgba(245,245,247,0.75)';
-            ctx.font = '600 13px -apple-system, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(tok, x, y);
-          });
-        });
-        ctx.textBaseline = 'alphabetic';
       } else if (type === 'react') {
-        if (st.reactAuto) st.reactStep = Math.floor(t * 0.55) % 3;
-        const cx = w * 0.5;
-        const cy = h * 0.46;
-        const R = Math.min(w, h) * 0.28;
-        ctx.beginPath();
-        ctx.arc(cx, cy, R, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(255,255,255,0.14)';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(cx, cy, R, t * 1.4, t * 1.4 + 1.3);
-        ctx.strokeStyle = '#7dd3fc';
-        ctx.lineWidth = 3.5;
-        ctx.stroke();
-
-        const labels = ['Thought 思考', 'Action 行动', 'Observation 观察'];
-        [-Math.PI / 2, Math.PI / 6, (5 * Math.PI) / 6].forEach((a, i) => {
-          const nx = cx + Math.cos(a) * R;
-          const ny = cy + Math.sin(a) * R;
-          const act = i === st.reactStep;
-          ctx.fillStyle = act ? '#122640' : '#0c101a';
-          ctx.strokeStyle = act ? '#7dd3fc' : 'rgba(255,255,255,0.24)';
-          ctx.lineWidth = act ? 2.4 : 1.2;
-          ctx.beginPath();
-          ctx.arc(nx, ny, 34, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle = act ? '#ffffff' : 'rgba(245,245,247,0.72)';
-          ctx.font = '700 13px -apple-system, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(['思考', '行动', '观察'][i], nx, ny);
-        });
-        ctx.textBaseline = 'alphabetic';
-        ctx.fillStyle = '#7dd3fc';
-        ctx.font = '600 14px -apple-system, sans-serif';
-        ctx.fillText(labels[st.reactStep], cx, h - 18);
-      } else if (type === 'functions') {
-        const lx = w * 0.18;
-        const mx = w * 0.46;
-        const rx = w * 0.8;
-        const cy = h * 0.46;
-        const cur = st.tools[st.toolIdx];
-
-        ctx.fillStyle = 'rgba(255,255,255,0.06)';
-        ctx.strokeStyle = 'rgba(255,255,255,0.18)';
-        ctx.beginPath();
-        drawRoundRect(ctx, lx - 54, cy - 22, 108, 44, 14);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = 'rgba(41,151,255,0.2)';
-        ctx.strokeStyle = '#7dd3fc';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(mx, cy, 36, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.moveTo(lx + 54, cy);
-        ctx.lineTo(mx - 36, cy);
-        ctx.strokeStyle = '#7dd3fc';
-        ctx.stroke();
-
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '600 13px -apple-system, sans-serif';
-        ctx.fillText(cur.intent, lx, cy);
-        ctx.fillText('JSON 核', mx, cy);
-
-        st.tools.forEach((tool, i) => {
-          const ty = h * (0.18 + i * 0.19);
-          const act = i === st.toolIdx;
-          ctx.beginPath();
-          ctx.moveTo(mx + 36, cy);
-          ctx.bezierCurveTo(mx + 90, cy, rx - 100, ty, rx - 58, ty);
-          ctx.strokeStyle = act ? '#7dd3fc' : 'rgba(255,255,255,0.14)';
-          ctx.lineWidth = act ? 2.8 : 1;
-          ctx.stroke();
-
-          ctx.fillStyle = act ? 'rgba(125,211,252,0.2)' : 'rgba(255,255,255,0.05)';
-          ctx.strokeStyle = act ? '#c4b5fd' : 'rgba(255,255,255,0.16)';
-          ctx.lineWidth = act ? 1.8 : 1;
-          ctx.beginPath();
-          drawRoundRect(ctx, rx - 58, ty - 16, 116, 32, 10);
-          ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle = act ? '#ffffff' : 'rgba(245,245,247,0.68)';
-          ctx.font = '600 12.5px monospace';
-          ctx.fillText(tool.fn, rx, ty);
-        });
-        ctx.textBaseline = 'alphabetic';
-        ctx.fillStyle = '#7dd3fc';
-        ctx.font = '600 13px monospace';
-        ctx.fillText(cur.json, w * 0.5, h - 16);
+        /* 3D Trefoil Knot Continuous Loop (Thought -> Action -> Observation) */
+        const t = r1 * Math.PI * 2;
+        const tubeA = r2 * Math.PI * 2;
+        const tubeR = 0.22 + (r3 - 0.5) * 0.08;
+        const cx = (Math.sin(t) + 2 * Math.sin(2 * t)) * 0.62;
+        const cy = (Math.cos(t) - 2 * Math.cos(2 * t)) * 0.62;
+        const cz = -Math.sin(3 * t) * 0.72;
+        x = cx + Math.cos(tubeA) * tubeR;
+        y = cy + Math.sin(tubeA) * tubeR;
+        z = cz + Math.sin(tubeA + t) * tubeR * 0.7;
       } else if (type === 'mcp') {
-        st.mcpMorph += ((st.mcpOn ? 1 : 0) - st.mcpMorph) * 0.08;
-        const lx = w * 0.16;
-        const rx = w * 0.84;
-        const mx = w * 0.5;
-        const cy = h * 0.48;
-        const lPts = [0, 1, 2, 3].map((i) => ({ x: lx, y: h * (0.2 + i * 0.19) }));
-        const rPts = [0, 1, 2, 3, 4].map((i) => ({ x: rx, y: h * (0.15 + i * 0.165) }));
-
-        if (st.mcpMorph < 0.98) {
-          ctx.strokeStyle = `rgba(255,130,150,${((1 - st.mcpMorph) * 0.45).toFixed(3)})`;
-          ctx.lineWidth = 1.1;
-          lPts.forEach((lp) => rPts.forEach((rp) => {
-            ctx.beginPath();
-            ctx.moveTo(lp.x + 32, lp.y);
-            ctx.lineTo(rp.x - 32, rp.y);
-            ctx.stroke();
-          }));
+        if (i < N * 0.34) {
+          /* Central MCP Precision Cube Core */
+          const face = i % 6;
+          const a = (r1 - 0.5) * 1.1;
+          const b = (r2 - 0.5) * 1.1;
+          const s = 0.55;
+          if (face === 0) { x = s; y = a; z = b; }
+          else if (face === 1) { x = -s; y = a; z = b; }
+          else if (face === 2) { x = a; y = s; z = b; }
+          else if (face === 3) { x = a; y = -s; z = b; }
+          else if (face === 4) { x = a; y = b; z = s; }
+          else { x = a; y = b; z = -s; }
+        } else if (i < N * 0.74) {
+          /* 6 Orbiting Tool Satellites */
+          const sat = i % 6;
+          const sa = (sat / 6) * Math.PI * 2;
+          const sx = Math.cos(sa) * 1.95;
+          const sz = Math.sin(sa) * 1.95;
+          const sy = (sat % 2 === 0 ? 0.42 : -0.42);
+          const phi = Math.acos(2 * r1 - 1);
+          const theta = r2 * Math.PI * 2;
+          const rad = 0.28 + (r3 - 0.5) * 0.05;
+          x = sx + rad * Math.sin(phi) * Math.cos(theta);
+          y = sy + rad * Math.cos(phi);
+          z = sz + rad * Math.sin(phi) * Math.sin(theta);
+        } else {
+          /* Radial Bus Beams connecting Hub to Satellites */
+          const sat = i % 6;
+          const sa = (sat / 6) * Math.PI * 2;
+          const t = 0.28 + r1 * 0.72;
+          x = Math.cos(sa) * 1.95 * t + (r2 - 0.5) * 0.04;
+          z = Math.sin(sa) * 1.95 * t + (r3 - 0.5) * 0.04;
+          y = (sat % 2 === 0 ? 0.42 : -0.42) * t + (rand(i * 4.7) - 0.5) * 0.04;
         }
-        if (st.mcpMorph > 0.02) {
-          ctx.strokeStyle = `rgba(125,211,252,${(st.mcpMorph * 0.8).toFixed(3)})`;
-          ctx.lineWidth = 2.2;
-          lPts.forEach((lp) => {
-            ctx.beginPath();
-            ctx.moveTo(lp.x + 32, lp.y);
-            ctx.quadraticCurveTo(mx - 60, lp.y, mx - 42, cy);
-            ctx.stroke();
-          });
-          ctx.strokeStyle = `rgba(196,181,253,${(st.mcpMorph * 0.8).toFixed(3)})`;
-          rPts.forEach((rp) => {
-            ctx.beginPath();
-            ctx.moveTo(mx + 42, cy);
-            ctx.quadraticCurveTo(mx + 60, rp.y, rp.x - 32, rp.y);
-            ctx.stroke();
-          });
-          ctx.fillStyle = `rgba(14,24,42,${st.mcpMorph.toFixed(2)})`;
-          ctx.strokeStyle = `rgba(125,211,252,${st.mcpMorph.toFixed(2)})`;
-          ctx.beginPath();
-          drawRoundRect(ctx, mx - 42, cy - 26, 84, 52, 16);
-          ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle = `rgba(255,255,255,${st.mcpMorph.toFixed(2)})`;
-          ctx.font = '700 15px -apple-system, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('MCP', mx, cy);
+      } else if (type === 'city') {
+        if (i < N * 0.65) {
+          /* 5 Core Agent Infrastructure Towers + surrounding skyline */
+          const towers = [
+            { tx: 0, tz: 0, h: 2.25, w: 0.34 },
+            { tx: -1.1, tz: -0.75, h: 1.55, w: 0.28 },
+            { tx: 1.1, tz: -0.75, h: 1.65, w: 0.28 },
+            { tx: -1.1, tz: 0.85, h: 1.45, w: 0.28 },
+            { tx: 1.1, tz: 0.85, h: 1.75, w: 0.28 }
+          ];
+          const tw = towers[i % towers.length];
+          const side = i % 4;
+          const span = (r1 - 0.5) * tw.w * 2;
+          const hh = -1.05 + r2 * tw.h;
+          if (side === 0) { x = tw.tx + span; z = tw.tz + tw.w; }
+          else if (side === 1) { x = tw.tx + span; z = tw.tz - tw.w; }
+          else if (side === 2) { x = tw.tx + tw.w; z = tw.tz + span; }
+          else { x = tw.tx - tw.w; z = tw.tz + span; }
+          y = hh;
+        } else {
+          /* Floating Holographic Computer-Use Screen & Horizon Plane */
+          x = (r1 - 0.5) * 3.6;
+          z = (r2 - 0.5) * 3.6;
+          y = -1.05 + (r3 > 0.85 ? 2.15 : 0);
         }
-        ctx.font = '600 12px -apple-system, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ['助手 A', '助手 B', '助手 C', '助手 D'].forEach((lbl, i) => {
-          const p = lPts[i];
-          ctx.fillStyle = 'rgba(255,255,255,0.07)';
-          ctx.strokeStyle = 'rgba(125,211,252,0.5)';
-          ctx.beginPath();
-          drawRoundRect(ctx, p.x - 32, p.y - 14, 64, 28, 14);
-          ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle = '#ffffff';
-          ctx.fillText(lbl, p.x, p.y);
-        });
-        ['代码库', '浏览器', '日历', '文档', '终端'].forEach((lbl, i) => {
-          const p = rPts[i];
-          ctx.fillStyle = 'rgba(255,255,255,0.07)';
-          ctx.strokeStyle = 'rgba(196,181,253,0.5)';
-          ctx.beginPath();
-          drawRoundRect(ctx, p.x - 32, p.y - 14, 64, 28, 14);
-          ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle = '#ffffff';
-          ctx.fillText(lbl, p.x, p.y);
-        });
-        ctx.textBaseline = 'alphabetic';
-      } else if (type === 'computer') {
-        const winW = Math.min(w * 0.72, 620);
-        const winH = h * 0.68;
-        const wx = (w - winW) * 0.5;
-        const wy = (h - winH) * 0.5 - 8;
-        ctx.fillStyle = '#0e1320';
-        ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-        ctx.lineWidth = 1.3;
-        ctx.beginPath();
-        drawRoundRect(ctx, wx, wy, winW, winH, 16);
-        ctx.fill();
-        ctx.stroke();
-
-        const boxes = [
-          { x: wx + 24, y: wy + 38, bw: winW - 48, bh: 34, label: '视觉定位：搜索输入框' },
-          { x: wx + 24, y: wy + 88, bw: winW * 0.46, bh: 62, label: '读取界面：提取关键内容' },
-          { x: wx + winW - 122, y: wy + winH - 52, bw: 98, bh: 32, label: '点击确认：交付结果' }
-        ];
-        const step = Math.floor(t * 0.55) % boxes.length;
-        const active = boxes[step];
-
-        boxes.forEach((b, i) => {
-          ctx.fillStyle = i === step ? 'rgba(41,151,255,0.2)' : 'rgba(255,255,255,0.04)';
-          ctx.strokeStyle = i === step ? '#7dd3fc' : 'rgba(255,255,255,0.12)';
-          ctx.lineWidth = i === step ? 2 : 1;
-          ctx.beginPath();
-          drawRoundRect(ctx, b.x, b.y, b.bw, b.bh, 9);
-          ctx.fill();
-          ctx.stroke();
-        });
-
-        st.curX += ((active.x + active.bw * 0.5) / w - st.curX) * 0.08;
-        st.curY += ((active.y + active.bh * 0.5) / h - st.curY) * 0.08;
-        const px = st.curX * w;
-        const py = st.curY * h;
-
-        const scanY = wy + 24 + ((t * 64) % (winH - 34));
-        ctx.strokeStyle = 'rgba(125,211,252,0.28)';
-        ctx.beginPath();
-        ctx.moveTo(wx + 8, scanY);
-        ctx.lineTo(wx + winW - 8, scanY);
-        ctx.stroke();
-
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.moveTo(px, py);
-        ctx.lineTo(px + 14, py + 10);
-        ctx.lineTo(px + 6, py + 12);
-        ctx.lineTo(px + 3, py + 18);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = '#7dd3fc';
-        ctx.font = '600 13px -apple-system, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(active.label, w * 0.5, h - 14);
-      } else if (type === 'anatomy') {
-        const pts = st.organs.map((o) => ({ ...o, px: o.x * w, py: o.y * h }));
-        const c = pts[0];
-        for (let i = 1; i < pts.length; i++) {
-          const p = pts[i];
-          const hl = st.organ === 0 || st.organ === i;
-          ctx.strokeStyle = hl ? 'rgba(125,211,252,0.72)' : 'rgba(255,255,255,0.14)';
-          ctx.lineWidth = hl ? 2.4 : 1;
-          ctx.beginPath();
-          ctx.moveTo(c.px, c.py);
-          ctx.lineTo(p.px, p.py);
-          ctx.stroke();
+      } else if (type === 'snowflake') {
+        /* 3D Precision Crystalline Snowflake Sanctuary for Yukino */
+        if (i < N * 0.72) {
+          const arm = i % 6;
+          const baseA = (arm * Math.PI) / 3;
+          const sub = i % 12;
+          let lx = 0;
+          let ly = 0;
+          if (sub < 5) {
+            /* Main crystal spine */
+            ly = r1 * 1.95;
+            lx = (r2 - 0.5) * 0.085 * (1 - ly / 2.2);
+          } else if (sub < 9) {
+            /* Outer 60-deg crystal branches */
+            const dir = sub % 2 === 0 ? 1 : -1;
+            const d = r1 * 0.68;
+            lx = dir * d * 0.866;
+            ly = 1.05 + d * 0.5;
+          } else {
+            /* Inner 60-deg crystal branches */
+            const dir = sub % 2 === 0 ? 1 : -1;
+            const d = r1 * 0.45;
+            lx = dir * d * 0.866;
+            ly = 0.55 + d * 0.5;
+          }
+          const cosA = Math.cos(baseA);
+          const sinA = Math.sin(baseA);
+          x = lx * cosA - ly * sinA;
+          y = lx * sinA + ly * cosA;
+          z = (r3 - 0.5) * 0.24 * (1 - Math.min(1, Math.hypot(x, y) / 2.1));
+        } else if (i < N * 0.86) {
+          /* 3D Hexagonal Bipyramid Gem Core */
+          const seg = i % 6;
+          const a1 = (seg * Math.PI) / 3;
+          const a2 = ((seg + 1) * Math.PI) / 3;
+          const t = r1;
+          const rad = 0.48;
+          x = (Math.cos(a1) * (1 - t) + Math.cos(a2) * t) * rad;
+          y = (Math.sin(a1) * (1 - t) + Math.sin(a2) * t) * rad;
+          z = (r2 - 0.5) * 0.45;
+        } else {
+          /* Outer Sanctuary Halo Ring */
+          const a = r1 * Math.PI * 2;
+          const ringR = 2.18 + (r2 - 0.5) * 0.08;
+          x = Math.cos(a) * ringR;
+          y = Math.sin(a) * ringR;
+          z = (r3 - 0.5) * 0.14;
         }
-        pts.forEach((p, i) => {
-          const sel = i === st.organ;
-          const rad = i === 0 ? 40 : 34;
-          ctx.fillStyle = sel ? 'rgba(41,151,255,0.26)' : '#0f1422';
-          ctx.strokeStyle = sel ? '#7dd3fc' : 'rgba(255,255,255,0.24)';
-          ctx.lineWidth = sel ? 2.4 : 1.2;
-          ctx.beginPath();
-          ctx.arc(p.px, p.py, rad, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle = '#ffffff';
-          ctx.font = '600 13px -apple-system, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(p.name, p.px, p.py);
-        });
-        ctx.textBaseline = 'alphabetic';
-        const cur = st.organs[st.organ];
-        ctx.fillStyle = '#7dd3fc';
-        ctx.font = '600 13px -apple-system, sans-serif';
-        ctx.fillText(`${cur.name}：${cur.desc}`, w * 0.5, h - 14);
       }
 
-      if (!reducedMotion) raf = window.requestAnimationFrame(draw);
-    };
-
-    raf = window.requestAnimationFrame(draw);
-
-    return () => {
-      if (raf) window.cancelAnimationFrame(raf);
-      canvas.removeEventListener('pointermove', onMove);
-      canvas.removeEventListener('pointerleave', onLeave);
-      canvas.removeEventListener('click', onClick);
-      window.removeEventListener('resize', resize);
-    };
+      arr[idx] = x;
+      arr[idx + 1] = y;
+      arr[idx + 2] = z;
+    }
+    return arr;
   };
 
   /* =========================================================
-     4. Slide Renderer + Seamless Transitions + 50-Slide Grid
+     3. Pure Native WebGL GPU 3D Shader Engine
+     ========================================================= */
+  const gl = glCanvas.getContext('webgl', {
+    antialias: true,
+    alpha: false,
+    powerPreference: 'high-performance'
+  });
+
+  if (!gl) {
+    perfTelemetry.textContent = 'WebGL 不可用';
+    return;
+  }
+
+  const compileShader = (type, src) => {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      throw new Error(gl.getShaderInfoLog(sh));
+    }
+    return sh;
+  };
+
+  const createProgram = (vsSrc, fsSrc) => {
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      throw new Error(gl.getProgramInfoLog(prog));
+    }
+    return prog;
+  };
+
+  /* Pass 1: Volumetric Nebula Backdrop Shader */
+  const bgProg = createProgram(
+    `
+    attribute vec2 aQuad;
+    varying vec2 vUv;
+    void main() {
+      vUv = aQuad * 0.5 + 0.5;
+      gl_Position = vec4(aQuad, 0.0, 1.0);
+    }
+    `,
+    `
+    precision mediump float;
+    varying vec2 vUv;
+    uniform float uTime;
+    uniform vec3 uColA;
+    uniform vec3 uColB;
+    uniform float uEnergy;
+    uniform float uCenterOffset;
+
+    void main() {
+      vec2 center = vec2(0.5 + uCenterOffset * 0.5, 0.5);
+      vec2 p = vUv - center;
+      float dist = length(p * vec2(1.35, 1.0));
+
+      float wave = sin(p.x * 4.5 + uTime * 0.25) * cos(p.y * 4.0 - uTime * 0.2) * 0.5 + 0.5;
+      vec3 nebula = mix(uColA, uColB, wave);
+
+      float glow = exp(-dist * 2.5) * (0.24 + uEnergy * 0.22);
+      float outer = exp(-dist * 1.15) * 0.08;
+      vec3 col = vec3(0.012, 0.016, 0.03) + nebula * (glow + outer);
+
+      float vig = smoothstep(1.3, 0.25, dist);
+      col *= (0.45 + 0.55 * vig);
+      gl_FragColor = vec4(col, 1.0);
+    }
+    `
+  );
+
+  /* Pass 2: 24,000-Particle 3D GPU Morphing & Bokeh Shader */
+  const ptProg = createProgram(
+    `
+    attribute vec3 aPosA;
+    attribute vec3 aPosB;
+    attribute float aSeed;
+
+    uniform float uMorph;
+    uniform float uTime;
+    uniform float uEnergy;
+    uniform float uPixelRatio;
+    uniform float uCenterOffset;
+    uniform mat4 uMvp;
+
+    varying float vSeed;
+    varying float vDepth;
+    varying float vBurst;
+
+    void main() {
+      float m = uMorph * uMorph * (3.0 - 2.0 * uMorph);
+      vec3 pos = mix(aPosA, aPosB, m);
+
+      /* Dramatic 3D swirl burst mid-transition between scenes */
+      float burst = sin(m * 3.14159265);
+      float swirlAngle = burst * (1.8 + aSeed * 1.4);
+      float cs = cos(swirlAngle);
+      float sn = sin(swirlAngle);
+      vec2 rotXZ = vec2(pos.x * cs - pos.z * sn, pos.x * sn + pos.z * cs);
+      pos.x = rotXZ.x;
+      pos.z = rotXZ.y;
+      pos += normalize(pos + vec3(0.0001)) * burst * (0.25 + aSeed * 0.55);
+
+      /* Subtle living 3D drift & music reactivity */
+      float phase = aSeed * 6.28318 + uTime * 0.85;
+      pos.x += sin(phase + pos.y * 1.7) * (0.022 + uEnergy * 0.04);
+      pos.y += cos(phase * 0.9 + pos.z * 1.7) * (0.022 + uEnergy * 0.04);
+      pos.z += sin(phase * 1.1 + pos.x * 1.7) * 0.02;
+
+      vec4 clip = uMvp * vec4(pos, 1.0);
+      clip.x += uCenterOffset * clip.w;
+      gl_Position = clip;
+
+      float depth = max(1.2, clip.w);
+      vDepth = depth;
+      vSeed = aSeed;
+      vBurst = burst;
+
+      float baseSize = (10.5 + aSeed * 13.0 + uEnergy * 9.0) * uPixelRatio;
+      gl_PointSize = clamp(baseSize / depth, 1.2, 22.0);
+    }
+    `,
+    `
+    precision mediump float;
+    varying float vSeed;
+    varying float vDepth;
+    varying float vBurst;
+
+    uniform vec3 uColA;
+    uniform vec3 uColB;
+    uniform float uEnergy;
+
+    void main() {
+      vec2 uv = gl_PointCoord - vec2(0.5);
+      float d = length(uv);
+      if (d > 0.5) discard;
+
+      float core = smoothstep(0.5, 0.04, d);
+      float hotspot = smoothstep(0.22, 0.0, d);
+
+      vec3 col = mix(uColA, uColB, vSeed);
+      col = mix(col, vec3(1.0), hotspot * (0.65 + uEnergy * 0.35 + vBurst * 0.25));
+
+      float depthFade = clamp(1.45 - vDepth * 0.12, 0.28, 1.0);
+      float alpha = core * depthFade * (0.58 + uEnergy * 0.25);
+      gl_FragColor = vec4(col * alpha, alpha);
+    }
+    `
+  );
+
+  /* Upload background quad */
+  const quadBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+
+  /* Pre-upload all 8 3D sculptures to GPU VBOs once (zero per-frame uploads!) */
+  const shapeBuffers = scenes.map((sc) => {
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, generateShape(sc.shape, PARTICLE_COUNT), gl.STATIC_DRAW);
+    return buf;
+  });
+
+  const seeds = new Float32Array(PARTICLE_COUNT);
+  for (let i = 0; i < PARTICLE_COUNT; i++) {
+    seeds[i] = ((i * 2654435761) % 10000) / 10000;
+  }
+  const seedBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, seedBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, seeds, gl.STATIC_DRAW);
+
+  /* Uniform & attribute locations */
+  const bgLoc = {
+    aQuad: gl.getAttribLocation(bgProg, 'aQuad'),
+    uTime: gl.getUniformLocation(bgProg, 'uTime'),
+    uColA: gl.getUniformLocation(bgProg, 'uColA'),
+    uColB: gl.getUniformLocation(bgProg, 'uColB'),
+    uEnergy: gl.getUniformLocation(bgProg, 'uEnergy'),
+    uCenterOffset: gl.getUniformLocation(bgProg, 'uCenterOffset')
+  };
+
+  const ptLoc = {
+    aPosA: gl.getAttribLocation(ptProg, 'aPosA'),
+    aPosB: gl.getAttribLocation(ptProg, 'aPosB'),
+    aSeed: gl.getAttribLocation(ptProg, 'aSeed'),
+    uMorph: gl.getUniformLocation(ptProg, 'uMorph'),
+    uTime: gl.getUniformLocation(ptProg, 'uTime'),
+    uEnergy: gl.getUniformLocation(ptProg, 'uEnergy'),
+    uPixelRatio: gl.getUniformLocation(ptProg, 'uPixelRatio'),
+    uCenterOffset: gl.getUniformLocation(ptProg, 'uCenterOffset'),
+    uMvp: gl.getUniformLocation(ptProg, 'uMvp'),
+    uColA: gl.getUniformLocation(ptProg, 'uColA'),
+    uColB: gl.getUniformLocation(ptProg, 'uColB')
+  };
+
+  /* Minimal 4x4 perspective & camera matrix math */
+  const mat4Mul = (a, b) => {
+    const out = new Float32Array(16);
+    for (let c = 0; c < 4; c++) {
+      for (let r = 0; r < 4; r++) {
+        out[c * 4 + r] =
+          a[0 * 4 + r] * b[c * 4 + 0] +
+          a[1 * 4 + r] * b[c * 4 + 1] +
+          a[2 * 4 + r] * b[c * 4 + 2] +
+          a[3 * 4 + r] * b[c * 4 + 3];
+      }
+    }
+    return out;
+  };
+
+  const makePerspective = (fovRad, aspect, near, far) => {
+    const f = 1 / Math.tan(fovRad / 2);
+    const nf = 1 / (near - far);
+    return new Float32Array([
+      f / aspect, 0, 0, 0,
+      0, f, 0, 0,
+      0, 0, (far + near) * nf, -1,
+      0, 0, 2 * far * near * nf, 0
+    ]);
+  };
+
+  const makeCamera = (dist, yaw, pitch) => {
+    const cy = Math.cos(yaw);
+    const sy = Math.sin(yaw);
+    const cp = Math.cos(pitch);
+    const sp = Math.sin(pitch);
+
+    const rotY = new Float32Array([
+      cy, 0, -sy, 0,
+      0, 1, 0, 0,
+      sy, 0, cy, 0,
+      0, 0, 0, 1
+    ]);
+    const rotX = new Float32Array([
+      1, 0, 0, 0,
+      0, cp, sp, 0,
+      0, -sp, cp, 0,
+      0, 0, 0, 1
+    ]);
+    const trans = new Float32Array([
+      1, 0, 0, 0,
+      0, 1, 0, 0,
+      0, 0, 1, 0,
+      0, 0, -dist, 1
+    ]);
+    return mat4Mul(trans, mat4Mul(rotX, rotY));
+  };
+
+  let glW = 0;
+  let glH = 0;
+  let glDpr = 1;
+
+  const resizeGL = () => {
+    glDpr = Math.min(window.devicePixelRatio || 1, 2);
+    glW = window.innerWidth;
+    glH = window.innerHeight;
+    glCanvas.width = Math.floor(glW * glDpr);
+    glCanvas.height = Math.floor(glH * glDpr);
+    gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+  };
+  resizeGL();
+  window.addEventListener('resize', resizeGL, { passive: true });
+
+  /* =========================================================
+     4. UI Narrative Card & Scrubber Binding
      ========================================================= */
   const pad2 = (n) => String(n).padStart(2, '0');
 
-  const createSlideDOM = (s) => {
-    const frame = document.createElement('div');
-    frame.className = 'slide-frame';
+  scenes.forEach((sc, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'scrubber-btn';
+    b.setAttribute('role', 'tab');
+    b.innerHTML = `<span class="scrubber-era">${sc.era.split(' ')[0]}</span>`;
+    b.title = `${sc.era} · ${sc.chapter}`;
+    b.addEventListener('click', () => jumpToScene(i));
+    scrubberNodes.appendChild(b);
+  });
 
-    if (s.layout === 'hero' || s.layout === 'chapter' || s.layout === 'hero-text') {
-      frame.innerHTML = `
-        <p class="s-kicker stagger-1">${s.kicker}</p>
-        <h1 class="s-display s-metal stagger-2">${s.title}</h1>
-        <p class="s-subtitle stagger-3">${s.subtitle || ''}</p>
-        ${s.note ? `<p class="s-note stagger-4">${s.note}</p>` : ''}
-      `;
-    } else if (s.layout === 'statement' || s.layout === 'yukino-birth') {
-      frame.innerHTML = `
-        <p class="s-kicker stagger-1">${s.kicker}</p>
-        <h1 class="s-display stagger-2">
-          <span class="s-metal">${s.title}</span><br>
-          <span class="s-gradient-text">${s.highlight || ''}</span>
-        </h1>
-        <p class="s-subtitle stagger-3">${s.subtitle || ''}</p>
-      `;
-    } else if (s.layout === 'split') {
-      frame.innerHTML = `
-        <div class="layout-split">
-          <div class="split-num stagger-1">${s.bigNum}</div>
-          <div class="split-copy">
-            <p class="s-kicker stagger-1">${s.kicker}</p>
-            <h1 class="s-display s-metal stagger-2">${s.title}</h1>
-            <p class="s-subtitle stagger-3">${s.subtitle || ''}</p>
-          </div>
-        </div>
-      `;
-    } else if (s.layout === 'quote') {
-      frame.innerHTML = `
-        <p class="s-kicker stagger-1">${s.kicker}</p>
-        <div class="quote-box stagger-2">
-          <p class="quote-text">${s.quote}</p>
-        </div>
-        <p class="s-subtitle stagger-3">${s.subtitle || ''}</p>
-      `;
-    } else if (s.layout === 'contrast') {
-      frame.innerHTML = `
-        <div class="contrast-wrap">
-          <p class="s-kicker stagger-1">${s.kicker}</p>
-          <h1 class="s-display s-metal stagger-2" style="font-size:clamp(28px,4vw,48px)">${s.title}</h1>
-          <div class="contrast-grid stagger-3">
-            <article class="contrast-card">
-              <div class="contrast-head"><h3>${s.leftTitle}</h3><span class="contrast-tag">${s.leftTag}</span></div>
-              <ul class="contrast-list">${s.leftItems.map((i) => `<li>${i}</li>`).join('')}</ul>
-            </article>
-            <article class="contrast-card is-accent">
-              <div class="contrast-head"><h3>${s.rightTitle}</h3><span class="contrast-tag">${s.rightTag}</span></div>
-              <ul class="contrast-list">${s.rightItems.map((i) => `<li>${i}</li>`).join('')}</ul>
-            </article>
-          </div>
-        </div>
-      `;
-    } else if (s.layout === 'formula') {
-      frame.innerHTML = `
-        <p class="s-kicker stagger-1">${s.kicker}</p>
-        <h1 class="s-display s-metal stagger-2" style="font-size:clamp(30px,4.2vw,54px)">${s.title}</h1>
-        <div class="formula-chain stagger-3">
-          ${s.steps.map((step, i) => `<span class="formula-pill">${step}</span>${i < s.steps.length - 1 ? '<span class="formula-arrow" aria-hidden="true">→</span>' : ''}`).join('')}
-        </div>
-        <p class="s-subtitle stagger-4">${s.subtitle || ''}</p>
-      `;
-    } else if (s.layout === 'pillars') {
-      frame.innerHTML = `
-        <p class="s-kicker stagger-1">${s.kicker}</p>
-        <h1 class="s-display s-gradient-text stagger-2">${s.title}</h1>
-        <div class="pillars-grid stagger-3">
-          ${s.items.map((it) => `<article class="pillar-card"><h3>${it.label}</h3><p>${it.text}</p></article>`).join('')}
-        </div>
-        <p class="s-note stagger-4">${s.note || ''}</p>
-      `;
-    } else if (s.layout === 'interactive') {
-      frame.innerHTML = `
-        <div class="interactive-wrap">
-          <div class="interactive-head stagger-1">
-            <p class="s-kicker">${s.kicker}</p>
-            <h1 class="s-display s-metal">${s.title}</h1>
-            <p class="s-subtitle">${s.subtitle || ''}</p>
-          </div>
-          <div class="interactive-box stagger-2">
-            <canvas class="interactive-canvas"></canvas>
-          </div>
-          <div class="interactive-controls stagger-3"></div>
-        </div>
-      `;
-    } else if (s.layout === 'end') {
-      frame.innerHTML = `
-        <p class="s-kicker stagger-1">${s.kicker}</p>
-        <h1 class="s-display s-gradient-text stagger-2">${s.title}</h1>
-        <div class="end-lines stagger-3">${s.lines.map((l) => `<p>${l}</p>`).join('')}</div>
-        <div class="end-actions stagger-4">
-          <button type="button" class="dock-btn dock-btn-primary" data-restart>↺ 从第 1 页重播</button>
-        </div>
-        <p class="end-footer stagger-4">${s.footer}</p>
-      `;
-      const restart = frame.querySelector('[data-restart]');
-      if (restart) restart.addEventListener('click', () => goTo(0));
+  const updateStoryCard = (idx) => {
+    if (idx === displayedSceneIdx) return;
+    displayedSceneIdx = idx;
+    const sc = scenes[idx];
+
+    if (audio.playing) {
+      audio.setSceneMusic(sc.music);
+      audio.playMorphSwell();
     }
 
-    return frame;
+    storyCard.classList.add('is-switching');
+    window.setTimeout(() => {
+      hudEra.textContent = sc.era;
+      hudChapter.textContent = sc.chapter;
+      storyBadge.textContent = `${pad2(idx + 1)} / ${pad2(scenes.length)}`;
+      storyEra.textContent = sc.era;
+      storyTitle.textContent = sc.title;
+      storyLead.textContent = sc.lead;
+
+      storyEvents.innerHTML = '';
+      sc.events.forEach((ev) => {
+        const li = document.createElement('li');
+        li.className = 'story-event-item';
+        li.innerHTML = `
+          <div class="event-top">
+            <span class="event-year">${ev.year}</span>
+            <span class="event-name">${ev.name}</span>
+          </div>
+          <p class="event-desc">${ev.desc}</p>
+        `;
+        storyEvents.appendChild(li);
+      });
+
+      plainTitle.textContent = sc.plainTitle;
+      plainText.textContent = sc.plainText;
+
+      btnPrev.disabled = idx === 0;
+      btnNext.disabled = false;
+      btnNextLabel.textContent = idx === 0
+        ? '进入 3D 旅程'
+        : (idx === scenes.length - 1 ? '回到序幕 ↺' : '下一幕');
+
+      Array.from(scrubberNodes.children).forEach((btn, i) => {
+        btn.classList.toggle('is-active', i === idx);
+        btn.setAttribute('aria-selected', String(i === idx));
+      });
+
+      storyCard.scrollTop = 0;
+      storyCard.classList.remove('is-switching');
+    }, 110);
   };
 
-  const goTo = (target, dirOverride) => {
-    const nextIdx = Math.max(0, Math.min(slides.length - 1, target));
-    if (nextIdx === current && slideStage.children.length > 0) return;
-
-    const dir = dirOverride || (nextIdx >= current ? 'next' : 'prev');
-
-    if (!userTouchedAudio && !audio.playing && current === 0 && nextIdx === 1) {
+  const jumpToScene = (idx) => {
+    const clamped = Math.max(0, Math.min(maxProgress, idx));
+    if (!userTouchedAudio && !audio.playing && displayedSceneIdx === 0 && clamped > 0) {
       syncAudioUI(audio.toggle());
-    } else if (slideStage.children.length > 0) {
-      audio.playTransition();
     }
-
-    if (activeInteractiveCleanup) {
-      activeInteractiveCleanup();
-      activeInteractiveCleanup = null;
-    }
-
-    const oldFrame = slideStage.querySelector('.slide-frame:not(.exit-next):not(.exit-prev)');
-    if (oldFrame) {
-      if (reducedMotion) {
-        oldFrame.remove();
-      } else {
-        oldFrame.classList.remove('enter-next', 'enter-prev');
-        oldFrame.classList.add(dir === 'next' ? 'exit-next' : 'exit-prev');
-        window.setTimeout(() => oldFrame.remove(), 380);
-      }
-    }
-
-    current = nextIdx;
-    const s = slides[current];
-
-    document.body.classList.toggle('theme-dark', s.theme === 'dark');
-    document.body.classList.toggle('theme-light', s.theme === 'light');
-
-    const newFrame = createSlideDOM(s);
-    if (!reducedMotion && slideStage.children.length > 0) {
-      newFrame.classList.add(dir === 'next' ? 'enter-next' : 'enter-prev');
-    }
-    slideStage.appendChild(newFrame);
-
-    if (s.layout === 'interactive') {
-      const c = newFrame.querySelector('.interactive-canvas');
-      const ctrl = newFrame.querySelector('.interactive-controls');
-      if (c && ctrl) {
-        activeInteractiveCleanup = mountInteractiveDemo(s.visual, c, ctrl);
-      }
-    }
-
-    /* Update HUD & Progress */
-    topAct.textContent = s.act;
-    topEra.textContent = s.era;
-    dockCounter.textContent = `${pad2(current + 1)} / ${pad2(slides.length)}`;
-    const pct = ((current + 1) / slides.length) * 100;
-    progressFill.style.width = `${pct}%`;
-    progressRail.setAttribute('aria-valuenow', String(current + 1));
-
-    btnPrev.disabled = current === 0;
-    edgePrev.disabled = current === 0;
-    btnNext.disabled = current === slides.length - 1;
-    edgeNext.disabled = current === slides.length - 1;
-    btnNextText.textContent = current === 0 ? '开始放映' : (current === slides.length - 1 ? '放映结束' : '下一页');
-
-    audio.setAct(getActIndex(current));
-
-    Array.from(overviewGrid.children).forEach((card, i) => {
-      card.classList.toggle('is-current', i === current);
-    });
+    targetProgress = clamped;
   };
 
-  /* Build 50-Slide Overview Grid */
-  slides.forEach((s, i) => {
-    const card = document.createElement('button');
-    card.type = 'button';
-    card.className = `thumb-card${s.theme === 'light' ? ' is-light-thumb' : ''}`;
-    card.innerHTML = `
-      <div class="thumb-top"><span>${pad2(i + 1)}</span><span>${s.era}</span></div>
-      <div class="thumb-title">${s.title}${s.highlight ? ' ' + s.highlight : ''}</div>
-    `;
-    card.addEventListener('click', () => {
-      closeOverview();
-      goTo(i);
-    });
-    overviewGrid.appendChild(card);
+  btnHome.addEventListener('click', () => jumpToScene(0));
+  btnPrev.addEventListener('click', () => jumpToScene(Math.round(targetProgress) - 1));
+  btnNext.addEventListener('click', () => {
+    const cur = Math.round(targetProgress);
+    if (cur >= maxProgress) jumpToScene(0);
+    else jumpToScene(cur + 1);
   });
 
-  const openOverview = () => {
-    overviewModal.hidden = false;
-    btnGrid.setAttribute('aria-expanded', 'true');
-  };
-
-  const closeOverview = () => {
-    overviewModal.hidden = true;
-    btnGrid.setAttribute('aria-expanded', 'false');
-  };
-
-  const toggleAutoplay = () => {
-    isAutoplaying = !isAutoplaying;
-    btnAutoplay.classList.toggle('is-active', isAutoplaying);
-    btnAutoplay.setAttribute('aria-pressed', String(isAutoplaying));
-    autoplayLabel.textContent = isAutoplaying ? '暂停放映' : '自动放映';
-
-    window.clearInterval(autoplayTimer);
-    if (isAutoplaying) {
-      autoplayTimer = window.setInterval(() => {
-        if (current < slides.length - 1) goTo(current + 1, 'next');
-        else toggleAutoplay();
-      }, 5200);
+  const toggleCruise = () => {
+    isCruising = !isCruising;
+    btnCruise.classList.toggle('is-active', isCruising);
+    btnCruise.setAttribute('aria-pressed', String(isCruising));
+    cruiseLabel.textContent = isCruising ? '暂停巡航' : '自动巡航';
+    if (isCruising && !userTouchedAudio && !audio.playing) {
+      syncAudioUI(audio.toggle());
     }
   };
 
-  /* Controls & Interactions */
-  btnHome.addEventListener('click', () => goTo(0));
-  btnPrev.addEventListener('click', () => goTo(current - 1, 'prev'));
-  edgePrev.addEventListener('click', () => goTo(current - 1, 'prev'));
-  btnNext.addEventListener('click', () => goTo(current + 1, 'next'));
-  edgeNext.addEventListener('click', () => goTo(current + 1, 'next'));
-  btnAutoplay.addEventListener('click', toggleAutoplay);
-  btnGrid.addEventListener('click', () => (overviewModal.hidden ? openOverview() : closeOverview()));
-  btnGridClose.addEventListener('click', closeOverview);
+  const toggleCinema = () => {
+    isCinemaPure = !isCinemaPure;
+    document.body.classList.toggle('cinema-pure', isCinemaPure);
+    btnCinema.classList.toggle('is-active', isCinemaPure);
+    btnCinema.setAttribute('aria-pressed', String(isCinemaPure));
+    cinemaLabel.textContent = isCinemaPure ? '显示文案' : '纯净 3D';
+  };
 
-  btnFullscreen.addEventListener('click', () => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen?.();
-    } else {
-      document.exitFullscreen?.();
-    }
-  });
+  btnCruise.addEventListener('click', toggleCruise);
+  btnCinema.addEventListener('click', toggleCinema);
 
-  /* Click/scrub progress rail to jump to any of the 50 slides */
-  progressRail.addEventListener('click', (e) => {
-    const r = progressRail.getBoundingClientRect();
+  scrubberTrack.addEventListener('click', (e) => {
+    const r = scrubberTrack.getBoundingClientRect();
     const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
-    const idx = Math.min(slides.length - 1, Math.floor(ratio * slides.length));
-    goTo(idx);
+    targetProgress = ratio * maxProgress;
   });
+
+  /* Continuous smooth wheel travel across 3D timeline */
+  window.addEventListener('wheel', (e) => {
+    if (e.target instanceof Element && e.target.closest('.story-card')) {
+      const card = e.target.closest('.story-card');
+      const canScrollDown = card.scrollTop + card.clientHeight < card.scrollHeight - 2;
+      const canScrollUp = card.scrollTop > 2;
+      if ((e.deltaY > 0 && canScrollDown) || (e.deltaY < 0 && canScrollUp)) return;
+    }
+    if (isCruising) toggleCruise();
+    targetProgress = Math.max(0, Math.min(maxProgress, targetProgress + e.deltaY * 0.0014));
+  }, { passive: true });
+
+  /* 360-degree pointer orbit dragging on the 3D canvas */
+  glCanvas.addEventListener('pointerdown', (e) => {
+    orbit.dragging = true;
+    orbit.lastX = e.clientX;
+    orbit.lastY = e.clientY;
+    glCanvas.setPointerCapture?.(e.pointerId);
+  });
+
+  glCanvas.addEventListener('pointermove', (e) => {
+    if (!orbit.dragging) {
+      const nx = (e.clientX / window.innerWidth - 0.5) * 0.36;
+      const ny = (e.clientY / window.innerHeight - 0.5) * 0.22;
+      orbit.targetYawOffset = nx;
+      orbit.targetPitchOffset = ny;
+      return;
+    }
+    const dx = e.clientX - orbit.lastX;
+    const dy = e.clientY - orbit.lastY;
+    orbit.lastX = e.clientX;
+    orbit.lastY = e.clientY;
+    orbit.targetYawOffset += dx * 0.007;
+    orbit.targetPitchOffset = Math.max(-1.1, Math.min(1.1, orbit.targetPitchOffset + dy * 0.006));
+  });
+
+  const endDrag = () => { orbit.dragging = false; };
+  glCanvas.addEventListener('pointerup', endDrag);
+  glCanvas.addEventListener('pointercancel', endDrag);
 
   /* Keyboard shortcuts */
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !overviewModal.hidden) {
-      closeOverview();
-      return;
-    }
-    if (e.key === 'g' || e.key === 'G') {
-      overviewModal.hidden ? openOverview() : closeOverview();
-      return;
-    }
-    if (!overviewModal.hidden) return;
-    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown' || e.key === 'Enter') {
-      if (e.target.tagName !== 'BUTTON') {
-        e.preventDefault();
-        goTo(current + 1, 'next');
-      }
-    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown') {
       e.preventDefault();
-      goTo(current - 1, 'prev');
-    } else if (e.key === 'Home') {
-      goTo(0, 'prev');
-    } else if (e.key === 'End') {
-      goTo(slides.length - 1, 'next');
+      jumpToScene(Math.round(targetProgress) + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
+      e.preventDefault();
+      jumpToScene(Math.round(targetProgress) - 1);
     } else if (e.key === 'a' || e.key === 'A') {
-      toggleAutoplay();
+      toggleCruise();
+    } else if (e.key === 'h' || e.key === 'H') {
+      toggleCinema();
     } else if (e.key === 'm' || e.key === 'M') {
       userTouchedAudio = true;
       syncAudioUI(audio.toggle());
-    } else if (e.key === 'f' || e.key === 'F') {
-      btnFullscreen.click();
     }
   });
 
-  /* Smooth debounced mouse wheel slide navigation */
-  let lastWheel = 0;
-  deckViewport.addEventListener('wheel', (e) => {
-    if (!overviewModal.hidden) return;
-    const now = Date.now();
-    if (now - lastWheel < 480) return;
-    if (Math.abs(e.deltaY) > 22 || Math.abs(e.deltaX) > 22) {
-      lastWheel = now;
-      const forward = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY > 0 : e.deltaX > 0;
-      goTo(current + (forward ? 1 : -1), forward ? 'next' : 'prev');
+  /* =========================================================
+     5. High-FPS Main Render Loop
+     ========================================================= */
+  let centerShift = isMobile ? 0 : 0.27;
+  let frames = 0;
+  let lastFpsTime = performance.now();
+  let lastFrameTime = performance.now();
+  let rafId = 0;
+
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  const render = (now) => {
+    const dt = Math.min(0.05, (now - lastFrameTime) * 0.001);
+    lastFrameTime = now;
+    const t = now * 0.001;
+
+    if (isCruising) {
+      targetProgress += dt * 0.14;
+      if (targetProgress >= maxProgress) {
+        targetProgress = maxProgress;
+        toggleCruise();
+      }
     }
-  }, { passive: true });
 
-  /* Touch swipe navigation */
-  let tsX = 0;
-  let tsY = 0;
-  deckViewport.addEventListener('touchstart', (e) => {
-    if (e.touches.length !== 1) return;
-    tsX = e.touches[0].clientX;
-    tsY = e.touches[0].clientY;
-  }, { passive: true });
+    currentProgress += (targetProgress - currentProgress) * (reducedMotion ? 1 : 0.085);
+    if (Math.abs(targetProgress - currentProgress) < 0.0004) currentProgress = targetProgress;
 
-  deckViewport.addEventListener('touchend', (e) => {
-    if (e.changedTouches.length !== 1) return;
-    const dx = e.changedTouches[0].clientX - tsX;
-    const dy = e.changedTouches[0].clientY - tsY;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) {
-      goTo(current + (dx < 0 ? 1 : -1), dx < 0 ? 'next' : 'prev');
+    const nearestIdx = Math.round(currentProgress);
+    if (nearestIdx !== displayedSceneIdx) {
+      updateStoryCard(nearestIdx);
     }
-  }, { passive: true });
 
-  /* Start background canvas loop & initial slide */
-  resizeBg();
-  window.addEventListener('resize', resizeBg, { passive: true });
-  goTo(0);
+    scrubberFill.style.width = `${((currentProgress / maxProgress) * 100).toFixed(2)}%`;
 
-  let bgRaf = 0;
-  const bgLoop = (time) => {
-    renderBg(time);
-    if (!reducedMotion) bgRaf = window.requestAnimationFrame(bgLoop);
+    /* Smoothly center sculpture in pure 3D mode or mobile, offset right when card is visible */
+    const desiredShift = (isCinemaPure || window.innerWidth <= 860) ? 0.0 : 0.27;
+    centerShift += (desiredShift - centerShift) * 0.08;
+
+    orbit.yawOffset += (orbit.targetYawOffset - orbit.yawOffset) * 0.07;
+    orbit.pitchOffset += (orbit.targetPitchOffset - orbit.pitchOffset) * 0.07;
+
+    const idxA = Math.min(maxProgress, Math.floor(currentProgress));
+    const idxB = Math.min(maxProgress, idxA + 1);
+    const morph = currentProgress - idxA;
+
+    const scA = scenes[idxA];
+    const scB = scenes[idxB];
+
+    const colA = [
+      lerp(scA.palette.a[0], scB.palette.a[0], morph),
+      lerp(scA.palette.a[1], scB.palette.a[1], morph),
+      lerp(scA.palette.a[2], scB.palette.a[2], morph)
+    ];
+    const colB = [
+      lerp(scA.palette.b[0], scB.palette.b[0], morph),
+      lerp(scA.palette.b[1], scB.palette.b[1], morph),
+      lerp(scA.palette.b[2], scB.palette.b[2], morph)
+    ];
+
+    const audioEnergy = audio.getEnergy();
+    drawFFT();
+
+    const dist = lerp(scA.cam.dist, scB.cam.dist, morph) - audioEnergy * 0.18;
+    const autoSpin = reducedMotion ? 0 : t * 0.18;
+    const yaw = lerp(scA.cam.yaw, scB.cam.yaw, morph) + orbit.yawOffset + autoSpin;
+    const pitch = lerp(scA.cam.pitch, scB.cam.pitch, morph) + orbit.pitchOffset;
+
+    const proj = makePerspective((46 * Math.PI) / 180, glW / Math.max(1, glH), 0.1, 40.0);
+    const view = makeCamera(dist, yaw, pitch);
+    const mvp = mat4Mul(proj, view);
+
+    /* Pass 1: Volumetric Nebula Background */
+    gl.disable(gl.BLEND);
+    gl.useProgram(bgProg);
+    if (ptLoc.aPosA !== bgLoc.aQuad && ptLoc.aPosA >= 0) gl.disableVertexAttribArray(ptLoc.aPosA);
+    if (ptLoc.aPosB !== bgLoc.aQuad && ptLoc.aPosB >= 0) gl.disableVertexAttribArray(ptLoc.aPosB);
+    if (ptLoc.aSeed !== bgLoc.aQuad && ptLoc.aSeed >= 0) gl.disableVertexAttribArray(ptLoc.aSeed);
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    gl.enableVertexAttribArray(bgLoc.aQuad);
+    gl.vertexAttribPointer(bgLoc.aQuad, 2, gl.FLOAT, false, 0, 0);
+    gl.uniform1f(bgLoc.uTime, t);
+    gl.uniform3fv(bgLoc.uColA, colA);
+    gl.uniform3fv(bgLoc.uColB, colB);
+    gl.uniform1f(bgLoc.uEnergy, audioEnergy);
+    gl.uniform1f(bgLoc.uCenterOffset, centerShift);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+    /* Pass 2: 24,000 GPU Morphing 3D Particles */
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    gl.useProgram(ptProg);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, shapeBuffers[idxA]);
+    gl.enableVertexAttribArray(ptLoc.aPosA);
+    gl.vertexAttribPointer(ptLoc.aPosA, 3, gl.FLOAT, false, 0, 0);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, shapeBuffers[idxB]);
+    gl.enableVertexAttribArray(ptLoc.aPosB);
+    gl.vertexAttribPointer(ptLoc.aPosB, 3, gl.FLOAT, false, 0, 0);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, seedBuf);
+    gl.enableVertexAttribArray(ptLoc.aSeed);
+    gl.vertexAttribPointer(ptLoc.aSeed, 1, gl.FLOAT, false, 0, 0);
+
+    gl.uniform1f(ptLoc.uMorph, morph);
+    gl.uniform1f(ptLoc.uTime, t);
+    gl.uniform1f(ptLoc.uEnergy, audioEnergy);
+    gl.uniform1f(ptLoc.uPixelRatio, glDpr);
+    gl.uniform1f(ptLoc.uCenterOffset, centerShift);
+    gl.uniformMatrix4fv(ptLoc.uMvp, false, mvp);
+    gl.uniform3fv(ptLoc.uColA, colA);
+    gl.uniform3fv(ptLoc.uColB, colB);
+
+    gl.drawArrays(gl.POINTS, 0, PARTICLE_COUNT);
+
+    /* Live FPS telemetry */
+    frames += 1;
+    if (now - lastFpsTime >= 750) {
+      const fps = Math.round((frames * 1000) / (now - lastFpsTime));
+      if (perfTelemetry) {
+        perfTelemetry.textContent = `WebGL GPU · ${PARTICLE_COUNT.toLocaleString()} PTS · ${fps} FPS`;
+      }
+      frames = 0;
+      lastFpsTime = now;
+    }
+
+    rafId = window.requestAnimationFrame(render);
   };
-  bgRaf = window.requestAnimationFrame(bgLoop);
+
+  updateStoryCard(0);
+  rafId = window.requestAnimationFrame(render);
 
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && bgRaf) {
-      window.cancelAnimationFrame(bgRaf);
-      bgRaf = 0;
-    } else if (!document.hidden && !reducedMotion && !bgRaf) {
-      bgRaf = window.requestAnimationFrame(bgLoop);
+    if (document.hidden && rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    } else if (!document.hidden && !rafId) {
+      lastFrameTime = performance.now();
+      rafId = window.requestAnimationFrame(render);
     }
   });
 })();
