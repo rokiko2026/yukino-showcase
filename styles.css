@@ -220,6 +220,24 @@ body.cinema-pure .story-card {
   transition: opacity 280ms var(--ease-apple), transform 340ms var(--ease-expo);
 }
 
+.story-card::-webkit-scrollbar {
+  width: 5px;
+}
+
+.story-card::-webkit-scrollbar-track {
+  background: transparent;
+  margin-block: 14px;
+}
+
+.story-card::-webkit-scrollbar-thumb {
+  background-color: rgba(125, 211, 252, 0.28);
+  border-radius: 999px;
+}
+
+.story-card::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(125, 211, 252, 0.5);
+}
+
 .story-card.is-switching {
   opacity: 0.18;
   transform: translateY(10px) scale(0.985);

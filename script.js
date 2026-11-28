@@ -924,12 +924,13 @@
      ========================================================= */
   const pad2 = (n) => String(n).padStart(2, '0');
 
+  const scrubberLabels = ['序幕', '1956', '1980年代', '2017', '2022', '2023', '2025', '2026.10.09'];
   scenes.forEach((sc, i) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'scrubber-btn';
     b.setAttribute('role', 'tab');
-    b.innerHTML = `<span class="scrubber-era">${sc.era.split(' ')[0]}</span>`;
+    b.innerHTML = `<span class="scrubber-era">${scrubberLabels[i] || sc.era}</span>`;
     b.title = `${sc.era} · ${sc.chapter}`;
     b.addEventListener('click', () => jumpToScene(i));
     scrubberNodes.appendChild(b);
