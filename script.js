@@ -8,91 +8,163 @@
   const maxPos = chapters.length - 1;
 
   /* DOM refs */
-  const rayCanvas = document.getElementById('ray-canvas');
-  const fftCanvas = document.getElementById('fft-meter');
+  const worldCanvas = document.getElementById('world-gl');
+  const wiresSvg = document.getElementById('spatial-wires');
+  const spatialHero = document.getElementById('spatial-hero');
+  const heroKicker = document.getElementById('hero-kicker');
+  const heroHeadline = document.getElementById('hero-headline');
+  const heroLead = document.getElementById('hero-lead');
+  const heroPlain = document.getElementById('hero-plain');
+  const spatialPins = document.getElementById('spatial-pins');
+
+  const pinFocusCard = document.getElementById('pin-focus-card');
+  const focusTag = document.getElementById('focus-tag');
+  const focusTitle = document.getElementById('focus-title');
+  const focusBody = document.getElementById('focus-body');
+  const btnFocusClose = document.getElementById('btn-focus-close');
+
+  const btnHome = document.getElementById('btn-home');
+  const hudActLabel = document.getElementById('hud-act-label');
+  const hudSceneTag = document.getElementById('hud-scene-tag');
+  const btnCruise = document.getElementById('btn-cruise');
+  const cruiseLabel = document.getElementById('cruise-label');
+  const btnPure = document.getElementById('btn-pure');
+  const pureLabel = document.getElementById('pure-label');
+  const btnReader = document.getElementById('btn-reader');
+  const readerDrawer = document.getElementById('reader-drawer');
+  const readerTitle = document.getElementById('reader-title');
+  const readerBody = document.getElementById('reader-body');
+  const btnReaderClose = document.getElementById('btn-reader-close');
+  const btnAtlas = document.getElementById('btn-atlas');
+  const atlasModal = document.getElementById('atlas-modal');
+  const atlasGrid = document.getElementById('atlas-grid');
+  const btnAtlasClose = document.getElementById('btn-atlas-close');
+
+  const btnAudio = document.getElementById('btn-audio');
+  const audioLabel = document.getElementById('audio-label');
+  const audioVol = document.getElementById('audio-vol');
+  const fftCanvas = document.getElementById('fft-scope');
   const fftCtx = fftCanvas ? fftCanvas.getContext('2d') : null;
 
-  const chronoAct = document.getElementById('chrono-act');
-  const btnOrigin = document.getElementById('btn-origin');
-  const btnCruise = document.getElementById('btn-cruise');
-  const cruiseText = document.getElementById('cruise-text');
-  const btnPure = document.getElementById('btn-pure');
-  const pureText = document.getElementById('pure-text');
-  const btnIndex = document.getElementById('btn-index');
-  const btnIndexClose = document.getElementById('btn-index-close');
-  const blueprintModal = document.getElementById('blueprint-modal');
-  const blueprintGrid = document.getElementById('blueprint-grid');
-
-  const btnSound = document.getElementById('btn-sound');
-  const soundText = document.getElementById('sound-text');
-  const soundVol = document.getElementById('sound-vol');
-
-  const corridorSpace = document.getElementById('corridor-space');
-  const actTabsEl = document.getElementById('act-tabs');
-  const rulerTrack = document.getElementById('ruler-track');
-  const rulerFill = document.getElementById('ruler-fill');
-  const rulerCursor = document.getElementById('ruler-cursor');
   const btnPrev = document.getElementById('btn-prev');
   const btnNext = document.getElementById('btn-next');
-  const footCounter = document.getElementById('foot-counter');
-  const footEngine = document.getElementById('foot-engine');
-
-  /* Spatial Z-Axis Navigation State */
-  let targetPos = 0;
-  let smoothPos = 0;
-  let activeIdx = -1;
-  let activeAct = -1;
-  let isCruising = false;
-  let isPureMode = false;
-  let userTouchedSound = false;
-
-  const camDrag = {
-    down: false,
-    lx: 0,
-    ly: 0,
-    yaw: 0,
-    pitch: 0,
-    tyaw: 0,
-    tpitch: 0
-  };
+  const scrubberBar = document.getElementById('scrubber-bar');
+  const scrubberFill = document.getElementById('scrubber-fill');
+  const scrubberKnob = document.getElementById('scrubber-knob');
+  const dockIndex = document.getElementById('dock-index');
+  const gpuStat = document.getElementById('gpu-stat');
 
   /* =========================================================
-     1. 6-Movement Concert Hall Symphonic Web Audio Engine
+     1. 60 Unique Procedural 3D World Genes (One Per Scene!)
      ========================================================= */
-  const MOVEMENTS = [
-    { bass: 65.41, pad: [130.81, 196.0, 246.94, 293.66], arp: [261.63, 329.63, 392.0, 493.88, 587.33, 493.88, 392.0, 329.63], mel: [523.25, 0, 587.33, 659.25, 0, 783.99, 659.25, 0], tempo: 420, pulse: 0.16 },
-    { bass: 55.0, pad: [110.0, 164.81, 220.0, 261.63], arp: [220.0, 261.63, 329.63, 392.0, 493.88, 392.0, 329.63, 261.63], mel: [440.0, 523.25, 0, 659.25, 587.33, 0, 523.25, 0], tempo: 380, pulse: 0.24 },
-    { bass: 73.42, pad: [146.83, 220.0, 293.66, 369.99], arp: [293.66, 369.99, 440.0, 587.33, 659.25, 587.33, 440.0, 369.99], mel: [587.33, 659.25, 739.99, 0, 880.0, 739.99, 659.25, 0], tempo: 270, pulse: 0.55 },
-    { bass: 46.25, pad: [92.5, 138.59, 146.83, 196.0], arp: [185.0, 196.0, 233.08, 277.18, 293.66, 277.18, 233.08, 196.0], mel: [369.99, 392.0, 0, 466.16, 392.0, 369.99, 0, 293.66], tempo: 240, pulse: 0.8 },
-    { bass: 82.41, pad: [164.81, 246.94, 311.13, 369.99], arp: [329.63, 369.99, 466.16, 493.88, 622.25, 493.88, 466.16, 369.99], mel: [659.25, 0, 739.99, 932.33, 987.77, 0, 739.99, 0], tempo: 340, pulse: 0.3 },
-    { bass: 49.0, pad: [98.0, 146.83, 174.61, 233.08], arp: [196.0, 233.08, 293.66, 349.23, 392.0, 466.16, 392.0, 293.66], mel: [587.33, 523.25, 466.16, 0, 587.33, 698.46, 783.99, 0], tempo: 215, pulse: 0.85 },
-    { bass: 65.41, pad: [130.81, 196.0, 246.94, 329.63], arp: [261.63, 329.63, 392.0, 493.88, 587.33, 783.99, 587.33, 493.88], mel: [783.99, 0, 659.25, 587.33, 523.25, 0, 659.25, 783.99], tempo: 400, pulse: 0.2 }
+  const WORLD_TYPES = [
+    'MONOLITH', 'ASTROLABE', 'METABALL', 'BOARD', 'BRUTALIST',
+    'GYROID', 'FRACTAL', 'HELIX', 'HYPERTUNNEL', 'DYSON'
   ];
 
-  class HallSymphony {
+  const ACT_BASE_PALETTES = [
+    [[0.95, 0.72, 0.40], [0.46, 0.78, 0.96]],
+    [[0.92, 0.76, 0.52], [0.35, 0.85, 0.88]],
+    [[0.36, 0.88, 1.00], [0.98, 0.56, 0.34]],
+    [[1.00, 0.24, 0.38], [1.00, 0.66, 0.24]],
+    [[0.30, 0.96, 0.74], [0.42, 0.74, 1.00]],
+    [[1.00, 0.48, 0.28], [0.80, 0.42, 1.00]],
+    [[1.00, 0.94, 0.78], [0.52, 0.86, 1.00]]
+  ];
+
+  /* Curated per-scene archetype sequence so EVERY SINGLE ONE of the 60 scenes is distinct */
+  const SCENE_ARCHETYPES = [
+    0, 1, 7, 9, 1, 7, 1, 4, 3, 2,   /* 01-10: Prologue & Act I */
+    5, 6, 2, 7, 2, 8, 1, 3, 8, 4,   /* 11-20: Act I tail & Act II */
+    2, 4, 6, 0, 7, 6, 4, 4, 4, 6,   /* 21-30: Act III anomalies & 2026 swarm */
+    8, 6, 4, 8, 0, 4, 1, 6, 4, 3,   /* 31-40: Swarm documentary & tension */
+    5, 5, 7, 2, 6, 7, 5, 6, 8, 7,   /* 41-50: Act IV Science/Riemann & Act V */
+    8, 4, 2, 9, 4, 3, 9, 6, 0, 9    /* 51-60: Takeoff, Fork, Cosmos & Finale */
+  ];
+
+  const hsvShift = (rgb, shift) => {
+    const a = shift * Math.PI * 2;
+    const c = Math.cos(a);
+    const s = Math.sin(a);
+    return [
+      Math.max(0.12, Math.min(1, rgb[0] * (0.85 + 0.15 * c) + rgb[1] * 0.12 * s)),
+      Math.max(0.12, Math.min(1, rgb[1] * (0.85 + 0.15 * c) + rgb[2] * 0.12 * s)),
+      Math.max(0.12, Math.min(1, rgb[2] * (0.85 + 0.15 * c) + rgb[0] * 0.12 * s))
+    ];
+  };
+
+  const WORLD_GENES = chapters.map((ch, i) => {
+    const type = SCENE_ARCHETYPES[i] ?? (i % 10);
+    const phase = (i * 1.6180339887) % 1;
+    const basePal = ACT_BASE_PALETTES[ch.act] || ACT_BASE_PALETTES[0];
+    const hueDelta = ((i % 7) - 3) * 0.045;
+    const col1 = hsvShift(basePal[0], hueDelta);
+    const col2 = hsvShift(basePal[1], -hueDelta);
+
+    return {
+      type,
+      typeName: WORLD_TYPES[type],
+      /* 4D geometry gene vector: [twist, fold, scale, morphDetail] */
+      gene: [
+        ((i % 5) - 2) * 0.34 + (type === 8 ? 0.55 : 0),
+        0.25 + ((i * 37) % 100) / 130,
+        0.82 + ((i * 23) % 100) / 210,
+        0.15 + phase * 0.85
+      ],
+      cam: {
+        dist: 4.5 + ((i * 19) % 10) * 0.16,
+        yaw: ((i % 9) - 4) * 0.24,
+        pitch: ((i % 5) - 2) * 0.14
+      },
+      col1,
+      col2,
+      cssAccent: `rgb(${Math.round(col1[0] * 255)}, ${Math.round(col1[1] * 255)}, ${Math.round(col1[2] * 255)})`,
+      cssAccent2: `rgb(${Math.round(col2[0] * 255)}, ${Math.round(col2[1] * 255)}, ${Math.round(col2[2] * 255)})`
+    };
+  });
+
+  /* =========================================================
+     2. Brand-New Music Engine: Karplus-Strong Physical Plucked
+        Strings + 2-Op FM CS-80 Brass/Bells + 4-Bar Chord
+        Progressions + Cinematic Percussion + Hall Reverb
+     ========================================================= */
+  const MIDI = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+  /* Rich 4-bar chord progressions per act (MIDI note arrays) */
+  const PROGRESSIONS = [
+    { tempo: 340, beat: 0.2, bars: [[48, 55, 59, 62, 67], [47, 55, 59, 62, 64], [45, 52, 57, 60, 64], [41, 48, 53, 57, 60]] },
+    { tempo: 310, beat: 0.35, bars: [[45, 52, 57, 60, 67], [41, 48, 53, 57, 64], [48, 55, 60, 64, 67], [43, 50, 55, 59, 62]] },
+    { tempo: 245, beat: 0.65, bars: [[50, 57, 62, 66, 69], [45, 52, 57, 61, 64], [47, 54, 59, 62, 66], [43, 50, 55, 59, 62]] },
+    { tempo: 215, beat: 0.88, bars: [[42, 49, 54, 57, 61], [43, 50, 55, 59, 62], [40, 47, 52, 55, 59], [38, 45, 50, 54, 57]] },
+    { tempo: 295, beat: 0.38, bars: [[52, 59, 64, 68, 70], [54, 61, 66, 68, 73], [49, 56, 61, 64, 68], [47, 54, 59, 63, 66]] },
+    { tempo: 195, beat: 0.92, bars: [[43, 50, 55, 58, 62], [39, 46, 51, 55, 58], [41, 48, 53, 57, 60], [38, 45, 50, 54, 57]] },
+    { tempo: 330, beat: 0.25, bars: [[48, 55, 60, 64, 67], [50, 57, 62, 66, 69], [52, 59, 64, 67, 71], [48, 55, 60, 64, 72]] }
+  ];
+
+  class PhysicalFMSymphony {
     constructor() {
       this.ctx = null;
       this.master = null;
       this.analyser = null;
       this.fft = null;
       this.reverb = null;
-      this.delay = null;
-      this.bass = null;
-      this.pads = [];
       this.playing = false;
+      this.volume = 0.75;
+      this.act = 0;
       this.step = 0;
+      this.bar = 0;
       this.timer = null;
-      this.vol = 0.72;
-      this.mov = MOVEMENTS[0];
     }
 
-    buildImpulse(ctx) {
-      const len = Math.floor(ctx.sampleRate * 2.6);
+    buildCathedralIR(ctx) {
+      const len = Math.floor(ctx.sampleRate * 3.1);
       const buf = ctx.createBuffer(2, len, ctx.sampleRate);
       for (let ch = 0; ch < 2; ch++) {
         const d = buf.getChannelData(ch);
         for (let i = 0; i < len; i++) {
-          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5) * 0.55;
+          const t = i / len;
+          const env = Math.pow(1 - t, 2.3) * (1 - Math.exp(-i / 600));
+          d[i] = (Math.random() * 2 - 1) * env * 0.5;
         }
       }
       return buf;
@@ -107,142 +179,207 @@
       this.master = this.ctx.createGain();
       this.master.gain.value = 0.0001;
 
+      /* Subtle analog warmth waveshaper */
+      const shaper = this.ctx.createWaveShaper();
+      const curve = new Float32Array(256);
+      for (let i = 0; i < 256; i++) {
+        const x = (i * 2) / 256 - 1;
+        curve[i] = Math.tanh(x * 1.45);
+      }
+      shaper.curve = curve;
+
       const comp = this.ctx.createDynamicsCompressor();
-      comp.threshold.value = -16;
-      comp.ratio.value = 4;
+      comp.threshold.value = -14;
+      comp.ratio.value = 3.5;
 
       this.analyser = this.ctx.createAnalyser();
       this.analyser.fftSize = 64;
       this.fft = new Uint8Array(this.analyser.frequencyBinCount);
 
-      this.master.connect(comp);
+      this.master.connect(shaper);
+      shaper.connect(comp);
       comp.connect(this.analyser);
       this.analyser.connect(this.ctx.destination);
 
       this.reverb = this.ctx.createConvolver();
-      this.reverb.buffer = this.buildImpulse(this.ctx);
-      const rg = this.ctx.createGain();
-      rg.gain.value = 0.45;
-      this.reverb.connect(rg);
-      rg.connect(this.master);
+      this.reverb.buffer = this.buildCathedralIR(this.ctx);
+      const revGain = this.ctx.createGain();
+      revGain.gain.value = 0.52;
+      this.reverb.connect(revGain);
+      revGain.connect(this.master);
+    }
 
-      this.delay = this.ctx.createDelay(1.0);
-      this.delay.delayTime.value = 0.34;
-      const fb = this.ctx.createGain();
-      fb.gain.value = 0.35;
-      const df = this.ctx.createBiquadFilter();
-      df.type = 'lowpass';
-      df.frequency.value = 2000;
-      this.delay.connect(df);
-      df.connect(fb);
-      fb.connect(this.delay);
-      df.connect(this.reverb);
-      df.connect(this.master);
+    /* Karplus-Strong physical plucked string synthesis */
+    playPluck(freq, vol, panVal) {
+      if (!this.ctx || !this.playing) return;
+      const sr = this.ctx.sampleRate;
+      const dur = 2.0;
+      const len = Math.floor(sr * dur);
+      const period = Math.max(16, Math.round(sr / freq));
+      const buf = this.ctx.createBuffer(1, len, sr);
+      const data = buf.getChannelData(0);
 
-      const bf = this.ctx.createBiquadFilter();
-      bf.type = 'lowpass';
-      bf.frequency.value = 170;
-      const bg = this.ctx.createGain();
-      bg.gain.value = 0.28;
-      this.bass = this.ctx.createOscillator();
-      this.bass.type = 'triangle';
-      this.bass.frequency.value = this.mov.bass;
-      this.bass.connect(bf);
-      bf.connect(bg);
-      bg.connect(this.master);
-      this.bass.start();
-
-      const pf = this.ctx.createBiquadFilter();
-      pf.type = 'lowpass';
-      pf.frequency.value = 680;
-      const lfo = this.ctx.createOscillator();
-      const lg = this.ctx.createGain();
-      lfo.frequency.value = 0.13;
-      lg.gain.value = 240;
-      lfo.connect(lg);
-      lg.connect(pf.frequency);
-      lfo.start();
-
-      const pg = this.ctx.createGain();
-      pg.gain.value = 0.085;
-      pf.connect(pg);
-      pg.connect(this.reverb);
-      pg.connect(this.master);
-
-      for (let i = 0; i < 4; i++) {
-        const o = this.ctx.createOscillator();
-        o.type = i % 2 === 0 ? 'sawtooth' : 'triangle';
-        o.frequency.value = this.mov.pad[i] || 220;
-        o.detune.value = (i - 1.5) * 6;
-        o.connect(pf);
-        o.start();
-        this.pads.push(o);
+      for (let i = 0; i < period; i++) {
+        data[i] = (Math.random() * 2 - 1) * 0.7;
       }
+      const damp = 0.994;
+      for (let i = period; i < len; i++) {
+        data[i] = damp * 0.5 * (data[i - period] + data[i - period + 1]);
+      }
+
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      const gain = this.ctx.createGain();
+      gain.gain.value = vol;
+      const filt = this.ctx.createBiquadFilter();
+      filt.type = 'lowpass';
+      filt.frequency.value = Math.min(4800, freq * 5.2);
+
+      src.connect(filt);
+      filt.connect(gain);
+
+      if (typeof this.ctx.createStereoPanner === 'function') {
+        const pan = this.ctx.createStereoPanner();
+        pan.pan.value = panVal;
+        gain.connect(pan);
+        pan.connect(this.reverb);
+        pan.connect(this.master);
+      } else {
+        gain.connect(this.reverb);
+        gain.connect(this.master);
+      }
+      src.start();
     }
 
-    setMovement(actIdx) {
-      this.mov = MOVEMENTS[actIdx] || MOVEMENTS[0];
-      if (!this.ctx) return;
+    /* 2-Operator FM Analog Brass Swell / Crystalline Bell */
+    playFM(freq, dur, vol, ratio, modDepth, isBrass) {
+      if (!this.ctx || !this.playing) return;
       const now = this.ctx.currentTime;
-      if (this.bass) this.bass.frequency.setTargetAtTime(this.mov.bass, now, 0.75);
-      this.pads.forEach((o, i) => o.frequency.setTargetAtTime(this.mov.pad[i] || 220, now, 0.85));
+      const carrier = this.ctx.createOscillator();
+      const mod = this.ctx.createOscillator();
+      const modGain = this.ctx.createGain();
+      const outGain = this.ctx.createGain();
+
+      carrier.type = isBrass ? 'sawtooth' : 'sine';
+      mod.type = 'sine';
+      carrier.frequency.setValueAtTime(freq, now);
+      mod.frequency.setValueAtTime(freq * ratio, now);
+
+      modGain.gain.setValueAtTime(modDepth, now);
+      modGain.gain.exponentialRampToValueAtTime(Math.max(1, modDepth * 0.12), now + dur);
+
+      outGain.gain.setValueAtTime(0.0001, now);
+      if (isBrass) {
+        outGain.gain.linearRampToValueAtTime(vol, now + dur * 0.35);
+        outGain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      } else {
+        outGain.gain.linearRampToValueAtTime(vol, now + 0.015);
+        outGain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      }
+
+      const filt = this.ctx.createBiquadFilter();
+      filt.type = 'lowpass';
+      filt.frequency.setValueAtTime(isBrass ? 420 : 3200, now);
+      if (isBrass) {
+        filt.frequency.linearRampToValueAtTime(1650, now + dur * 0.45);
+        filt.frequency.exponentialRampToValueAtTime(380, now + dur);
+      }
+
+      mod.connect(modGain);
+      modGain.connect(carrier.frequency);
+      carrier.connect(filt);
+      filt.connect(outGain);
+      outGain.connect(this.reverb);
+      outGain.connect(this.master);
+
+      carrier.start(now);
+      mod.start(now);
+      carrier.stop(now + dur + 0.06);
+      mod.stop(now + dur + 0.06);
     }
 
-    note(freq, dur, vol, type, echo) {
-      if (!this.ctx || !this.playing || !freq) return;
+    /* Cinematic percussion (Sub-kick + filtered shaker) */
+    playPerc(isKick, strength) {
+      if (!this.ctx || !this.playing || strength <= 0.05) return;
       const now = this.ctx.currentTime;
-      const o = this.ctx.createOscillator();
-      const g = this.ctx.createGain();
-      o.type = type;
-      o.frequency.setValueAtTime(freq, now);
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(vol, now + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-      o.connect(g);
-      g.connect(this.reverb);
-      if (echo) g.connect(this.delay);
-      g.connect(this.master);
-      o.start(now);
-      o.stop(now + dur + 0.05);
-    }
-
-    pulse(str) {
-      if (!this.ctx || !this.playing || str < 0.05) return;
-      const now = this.ctx.currentTime;
-      const o = this.ctx.createOscillator();
-      const g = this.ctx.createGain();
-      o.type = 'sine';
-      o.frequency.setValueAtTime(88, now);
-      o.frequency.exponentialRampToValueAtTime(34, now + 0.16);
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(0.15 * str, now + 0.015);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
-      o.connect(g);
-      g.connect(this.master);
-      o.start(now);
-      o.stop(now + 0.26);
+      if (isKick) {
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(110, now);
+        o.frequency.exponentialRampToValueAtTime(34, now + 0.15);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.22 * strength, now + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+        o.connect(g);
+        g.connect(this.master);
+        o.start(now);
+        o.stop(now + 0.3);
+      } else {
+        const len = Math.floor(this.ctx.sampleRate * 0.045);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        const hp = this.ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 5400;
+        const g = this.ctx.createGain();
+        g.gain.value = 0.045 * strength;
+        src.connect(hp);
+        hp.connect(g);
+        g.connect(this.reverb);
+        src.start(now);
+      }
     }
 
     tick() {
       if (!this.playing || !this.ctx) return;
-      const m = this.mov;
-      this.note(m.arp[this.step % m.arp.length], 0.65, 0.052, 'triangle', true);
-      if (this.step % 2 === 0) {
-        const mf = m.mel[(this.step / 2) % m.mel.length];
-        if (mf > 0) {
-          this.note(mf, 2.2, 0.095, 'sine', true);
-          this.note(mf * 2, 1.2, 0.02, 'sine', false);
-        }
+      const prog = PROGRESSIONS[this.act] || PROGRESSIONS[0];
+      const chord = prog.bars[this.bar % prog.bars.length];
+      const stepInBar = this.step % 8;
+
+      /* Downbeat: CS-80 FM Analog Brass Chord Swell + Sub Bass */
+      if (stepInBar === 0) {
+        const durSec = (prog.tempo * 8) / 1000;
+        this.playFM(MIDI(chord[0] - 12), durSec * 1.05, 0.12, 1.0, 18, true);
+        this.playFM(MIDI(chord[1]), durSec * 0.95, 0.055, 2.0, 42, true);
+        this.playFM(MIDI(chord[2]), durSec * 0.95, 0.048, 2.0, 36, true);
       }
-      if (this.step % 4 === 0) this.pulse(m.pulse);
+
+      /* Karplus-Strong physical plucked harp arpeggio */
+      const noteIdx = [0, 2, 3, 4, 2, 3, 1, 4][stepInBar];
+      const pluckMidi = chord[noteIdx % chord.length] + (stepInBar === 3 || stepInBar === 7 ? 12 : 0);
+      this.playPluck(MIDI(pluckMidi), 0.16, ((stepInBar % 4) - 1.5) * 0.32);
+
+      /* FM Crystalline Bell Motif on melodic accents */
+      if (stepInBar === 2 || stepInBar === 5) {
+        const bellMidi = chord[(stepInBar + this.bar) % chord.length] + 12;
+        this.playFM(MIDI(bellMidi), 2.1, 0.06, 3.5, 160, false);
+      }
+
+      /* Dynamic cinematic percussion */
+      if (stepInBar === 0 || (prog.beat > 0.5 && stepInBar === 4)) {
+        this.playPerc(true, prog.beat);
+      }
+      if (prog.beat > 0.3 && stepInBar % 2 === 1) {
+        this.playPerc(false, prog.beat);
+      }
+
       this.step += 1;
-      this.timer = window.setTimeout(() => this.tick(), m.tempo);
+      if (this.step % 8 === 0) this.bar += 1;
+      this.timer = window.setTimeout(() => this.tick(), prog.tempo);
+    }
+
+    setAct(a) {
+      this.act = Math.max(0, Math.min(PROGRESSIONS.length - 1, a));
     }
 
     setVolume(v) {
-      this.vol = Math.max(0, Math.min(1, v));
+      this.volume = Math.max(0, Math.min(1, v));
       if (this.ctx && this.playing) {
-        this.master.gain.setTargetAtTime(0.55 * this.vol, this.ctx.currentTime, 0.1);
+        this.master.gain.setTargetAtTime(0.62 * this.volume, this.ctx.currentTime, 0.1);
       }
     }
 
@@ -265,46 +402,44 @@
         this.master.gain.setTargetAtTime(0.0001, now, 0.25);
       } else {
         this.playing = true;
-        this.master.gain.setTargetAtTime(0.55 * this.vol, now, 0.45);
-        this.setMovement(Math.max(0, activeAct));
+        this.master.gain.setTargetAtTime(0.62 * this.volume, now, 0.4);
         this.tick();
       }
       return this.playing;
     }
   }
 
-  const symphony = new HallSymphony();
+  const symphony = new PhysicalFMSymphony();
 
-  const syncSoundUI = (on) => {
-    btnSound.classList.toggle('is-active', on);
-    btnSound.setAttribute('aria-pressed', String(on));
-    soundText.textContent = on ? '配乐：开' : '配乐：关';
+  const syncAudioUI = (on) => {
+    btnAudio.classList.toggle('is-active', on);
+    btnAudio.setAttribute('aria-pressed', String(on));
+    audioLabel.textContent = on ? '交响引擎：开' : '交响引擎：关';
   };
 
-  btnSound.addEventListener('click', () => {
-    userTouchedSound = true;
-    syncSoundUI(symphony.toggle());
+  btnAudio.addEventListener('click', () => {
+    userTouchedAudio = true;
+    syncAudioUI(symphony.toggle());
   });
 
-  soundVol.addEventListener('input', (e) => {
+  audioVol.addEventListener('input', (e) => {
     symphony.setVolume(Number(e.target.value) / 100);
   });
 
-  const drawMeter = () => {
+  const drawScope = (accentCss) => {
     if (!fftCtx) return;
-    fftCtx.clearRect(0, 0, 32, 14);
-    const accent = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#f2b866';
-    for (let i = 0; i < 5; i++) {
-      const val = symphony.playing && symphony.fft ? Math.max(0.2, (symphony.fft[i * 2 + 1] || 0) / 255) : 0.2;
-      const h = val * 12;
-      fftCtx.fillStyle = accent;
+    fftCtx.clearRect(0, 0, 38, 14);
+    for (let i = 0; i < 6; i++) {
+      const v = symphony.playing && symphony.fft ? Math.max(0.18, (symphony.fft[i * 2 + 1] || 0) / 255) : 0.18;
+      const h = v * 12;
+      fftCtx.fillStyle = accentCss;
       fftCtx.fillRect(i * 6 + 1, 14 - h, 4, h);
     }
   };
 
   /* =========================================================
-     2. Brand-New Rendering Engine: Pure Pixel-Level GLSL SDF
-        Real-Time 3D Raymarching Solid Architecture & Lighting
+     3. 60-World Parametric GLSL SDF Raymarching Engine
+        (10 Archetypes x 60 Unique Gene Vectors, Seamless Morph)
      ========================================================= */
   const GL_PREC = `
     #ifdef GL_FRAGMENT_PRECISION_HIGH
@@ -315,19 +450,18 @@
   `;
 
   let gl = null;
-  let rayProg = null;
-  let quadBuf = null;
-  let rayLoc = null;
-  let rayReady = false;
+  let prog = null;
+  let qBuf = null;
+  let loc = null;
+  let glOk = false;
   let fbCtx = null;
 
   try {
-    gl = rayCanvas.getContext('webgl', {
+    gl = worldCanvas.getContext('webgl', {
       antialias: false,
       alpha: false,
       powerPreference: 'high-performance'
-    }) || rayCanvas.getContext('experimental-webgl');
-
+    }) || worldCanvas.getContext('experimental-webgl');
     if (!gl) throw new Error('WebGL unavailable');
 
     const compile = (type, src) => {
@@ -335,7 +469,7 @@
       gl.shaderSource(sh, src);
       gl.compileShader(sh);
       if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-        throw new Error(gl.getShaderInfoLog(sh) || 'Shader error');
+        throw new Error(gl.getShaderInfoLog(sh) || 'GLSL compile error');
       }
       return sh;
     };
@@ -343,24 +477,27 @@
     const vsSrc = `
       ${GL_PREC}
       attribute vec2 aPos;
-      varying vec2 vUv;
       void main() {
-        vUv = aPos;
         gl_Position = vec4(aPos, 0.0, 1.0);
       }
     `;
 
     const fsSrc = `
       ${GL_PREC}
-      varying vec2 vUv;
-
       uniform vec2 uRes;
       uniform float uTime;
-      uniform float uAct;
-      uniform float uTravel;
+      uniform float uTypeA;
+      uniform float uTypeB;
+      uniform float uMorph;
+      uniform vec4 uGeneA;
+      uniform vec4 uGeneB;
+      uniform vec3 uCol1;
+      uniform vec3 uCol2;
+      uniform float uCamDist;
       uniform float uYaw;
       uniform float uPitch;
       uniform float uEnergy;
+      uniform float uTravel;
 
       mat2 rot(float a) {
         float c = cos(a), s = sin(a);
@@ -382,99 +519,137 @@
         return length(q) - t.y;
       }
 
-      float sdOctahedron(vec3 p, float s) {
+      float sdOcta(vec3 p, float s) {
         p = abs(p);
         return (p.x + p.y + p.z - s) * 0.57735027;
       }
 
-      /* 7 Distinct Real 3D Raymarched Architectural Worlds */
-      float sceneSDF(vec3 p, float actId) {
+      /* Parametric 10-Archetype SDF Evaluator (produces 60 distinct worlds) */
+      float evalWorld(vec3 p, float typeId, vec4 g) {
         float t = uTime;
+        float twist = g.x;
+        float fold = g.y;
+        float sc = g.z;
+        float det = g.w;
 
-        if (actId < 0.5) {
-          /* Act 0: 2001 Obsidian Monolith + Orbiting Bronze Ring + Infinite Mirror Floor */
-          vec3 q = p;
-          q.xz *= rot(t * 0.22);
-          float mono = sdBox(q - vec3(0.0, 0.2, 0.0), vec3(0.42, 1.55, 0.14)) - 0.025;
-          vec3 rq = p;
-          rq.xy *= rot(0.55 + t * 0.18);
-          rq.yz *= rot(0.45);
-          float ring = sdTorus(rq, vec2(1.95, 0.055));
-          float floorD = p.y + 1.85;
-          return min(floorD, min(mono, ring));
-        } else if (actId < 1.5) {
-          /* Act 1: Mechanical Dawn — Precision Astrolabe & Carved Octahedron */
-          vec3 q = p;
-          q.xz *= rot(t * 0.3);
-          q.xy *= rot(t * 0.18);
-          float core = sdOctahedron(q, 1.15);
-          vec3 r1 = p; r1.yz *= rot(t * 0.35);
-          vec3 r2 = p; r2.xy *= rot(-t * 0.28);
-          float rings = min(sdTorus(r1, vec2(1.85, 0.05)), sdTorus(r2, vec2(2.35, 0.04)));
-          return min(core, rings);
-        } else if (actId < 2.5) {
-          /* Act 2: Cambrian Explosion — Liquid Chrome Metaballs (SDF Smooth Union) */
-          float d = length(p) - (0.72 + uEnergy * 0.22);
+        vec3 q = p / sc;
+        q.xz *= rot(q.y * twist * 0.45);
+
+        if (typeId < 0.5) {
+          /* 0: Monolith & Orbiting Architectural Halo */
+          vec3 m = q;
+          m.xz *= rot(t * 0.25 + det);
+          float slab = sdBox(m, vec3(0.36 + det * 0.14, 1.55, 0.14 + fold * 0.08)) - 0.025;
+          vec3 r = q;
+          r.xy *= rot(0.4 + t * 0.22);
+          r.yz *= rot(0.5 + fold);
+          float ring = sdTorus(r, vec2(1.75 + det * 0.3, 0.055));
+          return min(slab, ring) * sc;
+        } else if (typeId < 1.5) {
+          /* 1: Astrolabe Octahedron & Dual Gimbal Rings */
+          vec3 c = q;
+          c.xz *= rot(t * 0.3);
+          c.xy *= rot(t * 0.22);
+          float oct = sdOcta(c, 1.0 + det * 0.35);
+          vec3 r1 = q; r1.yz *= rot(t * 0.35 + fold);
+          vec3 r2 = q; r2.xy *= rot(-t * 0.28 + det);
+          float rings = min(sdTorus(r1, vec2(1.7, 0.05)), sdTorus(r2, vec2(2.15, 0.04)));
+          return min(oct, rings) * sc;
+        } else if (typeId < 2.5) {
+          /* 2: Liquid Chrome Metaball Morphing Cluster */
+          float d = length(q) - (0.65 + uEnergy * 0.24);
           for (int i = 0; i < 5; i++) {
             float fi = float(i);
-            float ang = t * (0.55 + fi * 0.12) + fi * 1.256;
-            vec3 c = vec3(cos(ang) * 1.35, sin(ang * 1.3 + fi) * 0.85, sin(ang) * 1.35);
-            d = smin(d, length(p - c) - 0.48, 0.55);
+            float a = t * (0.5 + fi * 0.12) + fi * 1.256 + det * 3.14;
+            vec3 off = vec3(cos(a) * (1.1 + fold * 0.4), sin(a * 1.3 + fi) * 0.85, sin(a) * 1.15);
+            d = smin(d, length(q - off) - (0.38 + det * 0.14), 0.48 + fold * 0.2);
           }
-          return d;
-        } else if (actId < 3.5) {
-          /* Act 3: 2026 Swarm Breach — Infinite Brutalist Pillar Megastructure */
-          vec3 q = p;
-          q.z += uTravel * 2.4 + t * 1.1;
-          vec3 cell = q;
-          cell.x = mod(q.x + 2.2, 4.4) - 2.2;
-          cell.z = mod(q.z + 2.2, 4.4) - 2.2;
-          float pillar = sdBox(cell, vec3(0.42, 6.0, 0.42)) - 0.03;
-          float beam = sdBox(vec3(cell.x, mod(q.y + 1.8, 3.6) - 1.8, cell.z), vec3(2.2, 0.12, 0.18));
-          /* Keep camera corridor clear in center X */
-          float clearCorridor = -(abs(p.x) - 1.25);
-          return max(min(pillar, beam), clearCorridor);
-        } else if (actId < 4.5) {
-          /* Act 4: Scientific Grail — Mathematical Gyroid Minimal Surface Cathedral */
-          vec3 q = p;
-          q.z += uTravel * 1.5 + t * 0.45;
-          q.xy *= rot(q.z * 0.08);
-          float gy = (abs(dot(sin(q * 1.45), cos(q.zxy * 1.45))) - 0.16) / 1.45;
-          float bound = -(length(p.xy) - 1.45);
-          return max(gy, bound * 0.55);
-        } else if (actId < 5.5) {
-          /* Act 5: Recursive Takeoff — Twisted Hyper-Speed Tunnel */
-          vec3 q = p;
-          q.z += uTravel * 3.2 + t * 2.4;
-          q.xy *= rot(q.z * 0.22);
-          float tube = -(length(q.xy) - 2.35);
-          vec3 rq = vec3(q.x, q.y, mod(q.z + 0.9, 1.8) - 0.9);
-          float rib = sdTorus(rq.xzy, vec2(2.15, 0.14));
-          return min(tube, rib);
+          return d * sc;
+        } else if (typeId < 3.5) {
+          /* 3: Sculpted Data Wave Board & Rising Monolith Columns */
+          float wave = sin(q.x * (2.2 + fold * 2.0) + t) * cos(q.z * 2.2 - t) * 0.16;
+          float board = sdBox(q - vec3(0.0, -0.7 + wave, 0.0), vec3(2.2, 0.08, 2.2));
+          vec3 c = q;
+          c.xz = mod(c.xz + 0.85, 1.7) - 0.85;
+          float col = sdBox(c - vec3(0.0, 0.25, 0.0), vec3(0.14, 0.95 + det * 0.65, 0.14)) - 0.02;
+          float bound = length(q.xz) - 2.15;
+          return min(board, max(col, bound)) * sc;
+        } else if (typeId < 4.5) {
+          /* 4: Infinite Brutalist Megastructure Corridor */
+          vec3 m = q;
+          m.z += uTravel * 1.6 + t * 0.85;
+          vec3 cell = m;
+          float sp = 3.2 + fold * 1.2;
+          cell.x = mod(m.x + sp * 0.5, sp) - sp * 0.5;
+          cell.z = mod(m.z + sp * 0.5, sp) - sp * 0.5;
+          float pillar = sdBox(cell, vec3(0.36 + det * 0.1, 5.5, 0.36 + det * 0.1)) - 0.03;
+          float lintel = sdBox(vec3(cell.x, mod(m.y + 1.6, 3.2) - 1.6, cell.z), vec3(sp * 0.5, 0.11, 0.16));
+          float tunnel = -(abs(p.x) - 1.25);
+          return max(min(pillar, lintel), tunnel) * sc;
+        } else if (typeId < 5.5) {
+          /* 5: Mathematical Gyroid Minimal Surface Cathedral */
+          vec3 m = q;
+          m.z += uTravel * 0.9 + t * 0.35;
+          float freq = 1.35 + fold * 0.65;
+          float gy = (abs(dot(sin(m * freq), cos(m.zxy * freq))) - (0.14 + det * 0.06)) / freq;
+          float hollow = -(length(p.xy) - 1.35);
+          return max(gy, hollow * 0.5) * sc;
+        } else if (typeId < 6.5) {
+          /* 6: Kaleidoscopic Folded Fractal Temple (Doctor Strange Mirror Dimension!) */
+          vec3 m = q;
+          m.xz *= rot(t * 0.18);
+          m.xy *= rot(t * 0.12);
+          float s = 1.0;
+          for (int i = 0; i < 4; i++) {
+            m = abs(m) - vec3(0.68 + fold * 0.22, 0.58 + det * 0.25, 0.64);
+            m.xy *= rot(0.45 + fold * 0.45);
+            m.yz *= rot(0.32 + det * 0.35);
+            m *= 1.38;
+            s *= 1.38;
+          }
+          return (sdBox(m, vec3(0.48)) - 0.04) / s * sc;
+        } else if (typeId < 7.5) {
+          /* 7: Double Helix / Riemann Spiral Ribbons */
+          vec3 m = q;
+          m.y += t * 0.4;
+          float ang = m.y * (1.8 + fold * 1.4);
+          vec2 h1 = vec2(cos(ang), sin(ang)) * (1.05 + det * 0.25);
+          vec2 h2 = -h1;
+          float d1 = length(m.xz - h1) - 0.18;
+          float d2 = length(m.xz - h2) - 0.18;
+          vec3 rung = vec3(m.x, mod(m.y + 0.35, 0.7) - 0.35, m.z);
+          rung.xz *= rot(-ang);
+          float bar = sdBox(rung, vec3(1.05 + det * 0.25, 0.05, 0.05));
+          return smin(min(d1, d2), bar, 0.12) * sc;
+        } else if (typeId < 8.5) {
+          /* 8: Twisted Hyper-Speed Toroidal Tunnel */
+          vec3 m = q;
+          m.z += uTravel * 2.4 + t * 2.1;
+          m.xy *= rot(m.z * (0.18 + fold * 0.14));
+          float wall = -(length(m.xy) - (2.15 + det * 0.3));
+          vec3 rq = vec3(m.x, m.y, mod(m.z + 0.85, 1.7) - 0.85);
+          float rib = sdTorus(rq.xzy, vec2(1.95 + det * 0.25, 0.13));
+          return min(wall, rib) * sc;
         } else {
-          /* Act 6: Cosmos Awakens — Celestial Dyson Sphere Megastructure */
-          float sun = length(p) - (0.62 + uEnergy * 0.25);
-          vec3 a1 = p; a1.xy *= rot(t * 0.22); a1.yz *= rot(0.45);
-          vec3 a2 = p; a2.xz *= rot(-t * 0.28); a2.xy *= rot(1.1);
-          vec3 a3 = p; a3.yz *= rot(t * 0.16); a3.xz *= rot(0.8);
-          float r1 = sdTorus(a1, vec2(1.45, 0.065));
-          float r2 = sdTorus(a2, vec2(2.05, 0.055));
-          float r3 = sdTorus(a3, vec2(2.65, 0.045));
-          return min(sun, min(r1, min(r2, r3)));
+          /* 9: Celestial Dyson Megastructure & Radiant Singularity Core */
+          float core = length(q) - (0.58 + uEnergy * 0.28 + det * 0.14);
+          vec3 a1 = q; a1.xy *= rot(t * 0.24 + fold); a1.yz *= rot(0.45);
+          vec3 a2 = q; a2.xz *= rot(-t * 0.3); a2.xy *= rot(1.05 + det);
+          vec3 a3 = q; a3.yz *= rot(t * 0.18); a3.xz *= rot(0.8);
+          float rings = min(sdTorus(a1, vec2(1.4, 0.06)), min(sdTorus(a2, vec2(1.95, 0.05)), sdTorus(a3, vec2(2.5, 0.04))));
+          return min(core, rings) * sc;
         }
       }
 
       float map(vec3 p) {
-        float a0 = floor(uAct);
-        float a1 = min(6.0, a0 + 1.0);
-        float f = smoothstep(0.0, 1.0, fract(uAct));
-        if (f < 0.001) return sceneSDF(p, a0);
-        if (f > 0.999) return sceneSDF(p, a1);
-        return mix(sceneSDF(p, a0), sceneSDF(p, a1), f);
+        if (uMorph < 0.002) return evalWorld(p, uTypeA, uGeneA);
+        if (uMorph > 0.998) return evalWorld(p, uTypeB, uGeneB);
+        float m = uMorph * uMorph * (3.0 - 2.0 * uMorph);
+        return mix(evalWorld(p, uTypeA, uGeneA), evalWorld(p, uTypeB, uGeneB), m);
       }
 
-      vec3 calcNormal(vec3 p) {
-        const float e = 0.0025;
+      vec3 getNormal(vec3 p) {
+        const float e = 0.003;
         vec2 k = vec2(1.0, -1.0);
         return normalize(
           k.xyy * map(p + k.xyy * e) +
@@ -484,26 +659,9 @@
         );
       }
 
-      vec3 actAccent(float a) {
-        if (a < 0.5) return vec3(0.95, 0.72, 0.40);
-        if (a < 1.5) return vec3(0.91, 0.76, 0.57);
-        if (a < 2.5) return vec3(0.48, 0.91, 1.00);
-        if (a < 3.5) return vec3(1.00, 0.24, 0.38);
-        if (a < 4.5) return vec3(0.32, 0.95, 0.73);
-        if (a < 5.5) return vec3(1.00, 0.54, 0.30);
-        return vec3(1.00, 0.93, 0.78);
-      }
-
       void main() {
         vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / min(uRes.x, uRes.y);
-
-        float a0 = floor(uAct);
-        float a1 = min(6.0, a0 + 1.0);
-        float af = smoothstep(0.0, 1.0, fract(uAct));
-        vec3 accent = mix(actAccent(a0), actAccent(a1), af);
-
-        /* 3D Camera Setup */
-        vec3 ro = vec3(0.0, 0.15, 5.1);
+        vec3 ro = vec3(0.0, 0.08, uCamDist);
         vec3 rd = normalize(vec3(uv, -1.45));
 
         rd.yz *= rot(uPitch);
@@ -511,243 +669,335 @@
         ro.yz *= rot(uPitch);
         ro.xz *= rot(uYaw);
 
-        /* Raymarch 64 steps */
         float dist = 0.0;
         float glow = 0.0;
         bool hit = false;
         vec3 p = ro;
 
-        for (int i = 0; i < 64; i++) {
+        for (int i = 0; i < 56; i++) {
           p = ro + rd * dist;
           float d = map(p);
-          glow += exp(-abs(d) * 7.5) * 0.022;
-          if (d < 0.0025) {
+          glow += exp(-abs(d) * 7.2) * 0.024;
+          if (d < 0.003) {
             hit = true;
             break;
           }
-          dist += d * 0.85;
-          if (dist > 26.0) break;
+          dist += d * 0.88;
+          if (dist > 24.0) break;
         }
 
-        vec3 bgCol = vec3(0.025, 0.024, 0.028) + accent * (0.04 + glow * (0.55 + uEnergy * 0.55));
-        vec3 col = bgCol;
+        vec3 skyGrad = mix(uCol1, uCol2, clamp(uv.y * 0.6 + 0.5, 0.0, 1.0));
+        vec3 bg = vec3(0.02, 0.022, 0.03) + skyGrad * (0.045 + glow * (0.58 + uEnergy * 0.65));
+        vec3 col = bg;
 
         if (hit) {
-          vec3 n = calcNormal(p);
-          vec3 l1 = normalize(vec3(2.5, 3.8, 3.2));
-          vec3 l2 = normalize(vec3(-3.0, -1.5, 2.0));
+          vec3 n = getNormal(p);
+          vec3 l1 = normalize(vec3(2.8, 3.6, 3.0));
+          vec3 l2 = normalize(vec3(-3.2, -1.2, 2.2));
           vec3 v = -rd;
 
-          float diff1 = max(dot(n, l1), 0.0);
-          float diff2 = max(dot(n, l2), 0.0);
-          float spec = pow(max(dot(reflect(-l1, n), v), 0.0), 36.0);
-          float fres = pow(1.0 - max(dot(n, v), 0.0), 3.2);
+          float d1 = max(dot(n, l1), 0.0);
+          float d2 = max(dot(n, l2), 0.0);
+          float sp = pow(max(dot(reflect(-l1, n), v), 0.0), 42.0);
+          float fr = pow(1.0 - max(dot(n, v), 0.0), 3.0);
+          float ao = clamp((map(p + n * 0.14) / 0.14 + map(p + n * 0.36) / 0.36) * 0.5, 0.2, 1.0);
 
-          /* Fast 3-tap Ambient Occlusion */
-          float ao = clamp(
-            (map(p + n * 0.12) / 0.12 + map(p + n * 0.35) / 0.35) * 0.5,
-            0.18,
-            1.0
-          );
-
-          vec3 baseMat = mix(vec3(0.09, 0.09, 0.11), accent * 0.38, 0.25);
-          col = baseMat * (0.28 + diff1 * 1.15) * ao;
-          col += accent * diff2 * 0.45 * ao;
-          col += mix(vec3(1.0), accent, 0.45) * spec * 1.1;
-          col += accent * fres * (0.85 + uEnergy * 0.6);
+          vec3 mat = mix(vec3(0.08, 0.085, 0.105), uCol1 * 0.38, 0.28);
+          col = mat * (0.28 + d1 * 1.15) * ao;
+          col += uCol2 * d2 * 0.48 * ao;
+          col += mix(vec3(1.0), uCol1, 0.4) * sp * 1.25;
+          col += mix(uCol1, uCol2, 0.5) * fr * (0.9 + uEnergy * 0.65);
 
           float fog = exp(-0.0055 * dist * dist);
-          col = mix(bgCol, col, fog);
+          col = mix(bg, col, fog);
         }
 
-        /* Film ACES-like tone curve & subtle vignette */
-        col = col / (col + vec3(0.85));
+        col = col / (col + vec3(0.84));
         col = pow(max(col, 0.0), vec3(0.88));
-        float vig = 1.0 - dot(uv * 0.55, uv * 0.55);
-        col *= clamp(vig, 0.45, 1.0);
-
+        float vig = 1.0 - dot(uv * 0.52, uv * 0.52);
+        col *= clamp(vig, 0.48, 1.0);
         gl_FragColor = vec4(col, 1.0);
       }
     `;
 
-    rayProg = gl.createProgram();
-    gl.attachShader(rayProg, compile(gl.VERTEX_SHADER, vsSrc));
-    gl.attachShader(rayProg, compile(gl.FRAGMENT_SHADER, fsSrc));
-    gl.linkProgram(rayProg);
-    if (!gl.getProgramParameter(rayProg, gl.LINK_STATUS)) {
-      throw new Error(gl.getProgramInfoLog(rayProg) || 'Link error');
+    prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      throw new Error(gl.getProgramInfoLog(prog) || 'Link error');
     }
 
-    quadBuf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    qBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, qBuf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
 
-    rayLoc = {
-      aPos: gl.getAttribLocation(rayProg, 'aPos'),
-      uRes: gl.getUniformLocation(rayProg, 'uRes'),
-      uTime: gl.getUniformLocation(rayProg, 'uTime'),
-      uAct: gl.getUniformLocation(rayProg, 'uAct'),
-      uTravel: gl.getUniformLocation(rayProg, 'uTravel'),
-      uYaw: gl.getUniformLocation(rayProg, 'uYaw'),
-      uPitch: gl.getUniformLocation(rayProg, 'uPitch'),
-      uEnergy: gl.getUniformLocation(rayProg, 'uEnergy')
+    loc = {
+      aPos: gl.getAttribLocation(prog, 'aPos'),
+      uRes: gl.getUniformLocation(prog, 'uRes'),
+      uTime: gl.getUniformLocation(prog, 'uTime'),
+      uTypeA: gl.getUniformLocation(prog, 'uTypeA'),
+      uTypeB: gl.getUniformLocation(prog, 'uTypeB'),
+      uMorph: gl.getUniformLocation(prog, 'uMorph'),
+      uGeneA: gl.getUniformLocation(prog, 'uGeneA'),
+      uGeneB: gl.getUniformLocation(prog, 'uGeneB'),
+      uCol1: gl.getUniformLocation(prog, 'uCol1'),
+      uCol2: gl.getUniformLocation(prog, 'uCol2'),
+      uCamDist: gl.getUniformLocation(prog, 'uCamDist'),
+      uYaw: gl.getUniformLocation(prog, 'uYaw'),
+      uPitch: gl.getUniformLocation(prog, 'uPitch'),
+      uEnergy: gl.getUniformLocation(prog, 'uEnergy'),
+      uTravel: gl.getUniformLocation(prog, 'uTravel')
     };
 
-    rayReady = true;
+    glOk = true;
   } catch (err) {
     console.warn('Raymarching fallback:', err);
-    fbCtx = rayCanvas.getContext('2d');
+    fbCtx = worldCanvas.getContext('2d');
   }
 
   let rw = 0;
   let rh = 0;
-  const resizeRay = () => {
+  let vw = window.innerWidth;
+  let vh = window.innerHeight;
+
+  const resize = () => {
+    vw = window.innerWidth;
+    vh = window.innerHeight;
     const scale = Math.min(window.devicePixelRatio || 1, 1.15);
-    rw = Math.max(320, Math.floor(window.innerWidth * scale));
-    rh = Math.max(240, Math.floor(window.innerHeight * scale));
-    rayCanvas.width = rw;
-    rayCanvas.height = rh;
-    if (rayReady && gl) gl.viewport(0, 0, rw, rh);
+    rw = Math.max(320, Math.floor(vw * scale));
+    rh = Math.max(240, Math.floor(vh * scale));
+    worldCanvas.width = rw;
+    worldCanvas.height = rh;
+    wiresSvg.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
+    if (glOk && gl) gl.viewport(0, 0, rw, rh);
   };
-  resizeRay();
-  window.addEventListener('resize', resizeRay, { passive: true });
+  resize();
+  window.addEventListener('resize', resize, { passive: true });
 
   /* =========================================================
-     3. 3D Z-Axis Spatial Depth Corridor for All 60 Chapters
+     4. World-Space 3D Anchored Typography & SVG Leader Wires
+        (Exact Same Camera Math as the GLSL Raymarcher!)
      ========================================================= */
   const pad2 = (n) => String(n).padStart(2, '0');
-  const plateCache = new Map();
+  const SVG_NS = 'http://www.w3.org/2000/svg';
 
-  const buildPlateEl = (ch) => {
-    const el = document.createElement('article');
-    el.className = 'spatial-plate';
+  /* Exact mirror of GLSL camera projection so pins stick directly to 3D objects */
+  const project3D = (wx, wy, wz, camDist, yaw, pitch) => {
+    /* Inverse of GLSL camera rotation: rd.yz *= rot(pitch); rd.xz *= rot(yaw) */
+    const cy = Math.cos(-yaw);
+    const sy = Math.sin(-yaw);
+    const x1 = wx * cy - wz * sy;
+    const z1 = wx * sy + wz * cy;
 
-    const blocksHtml = ch.blocks.length
-      ? `<div class="plate-blocks">${ch.blocks.map((b) => `
-          <div class="plate-block">
-            ${b.tag ? `<span class="block-tag">${b.tag}</span>` : ''}
-            ${b.title ? `<h3 class="block-title">${b.title}</h3>` : ''}
-            ${b.body ? `<p class="block-body">${b.body}</p>` : ''}
-          </div>
-        `).join('')}</div>`
-      : '';
+    const cp = Math.cos(-pitch);
+    const sp = Math.sin(-pitch);
+    const y2 = wy * cp - z1 * sp;
+    const z2 = wy * sp + z1 * cp;
 
-    const plainHtml = ch.plain
-      ? `<div class="plate-plain"><strong>大众解读</strong>${ch.plain.replace(/^说人话：/, '')}</div>`
-      : '';
+    const cz = camDist - z2;
+    if (cz <= 0.35) return null;
 
-    el.innerHTML = `
-      <div class="plate-shell">
-        <div class="plate-top-meta">
-          <span class="plate-num">SCENE ${pad2(ch.num)} / 60</span>
-          <span>${ch.actName}</span>
-        </div>
-        <div class="plate-scroll">
-          <p class="plate-kicker">${ch.kicker}</p>
-          <h1 class="plate-headline">${ch.headline}</h1>
-          ${ch.lead ? `<p class="plate-lead">${ch.lead}</p>` : ''}
-          ${blocksHtml}
-          ${plainHtml}
-        </div>
-      </div>
-    `;
-    return el;
+    const minDim = Math.min(vw, vh);
+    const f = 1.45 * minDim;
+    const sx = vw * 0.5 + (x1 / cz) * f;
+    const syScreen = vh * 0.5 - (y2 / cz) * f;
+    return { x: sx, y: syScreen, depth: cz };
   };
 
-  /* Keep only visible depth window [idx-1 .. idx+2] mounted in DOM for 60fps smoothness */
-  const syncCorridorPlates = (pos) => {
-    const center = Math.round(pos);
-    const keepMin = Math.max(0, center - 1);
-    const keepMax = Math.min(maxPos, center + 2);
+  /* Deterministic 3D anchor coordinates around the 3D sculpture (favoring right/lower space) */
+  const PIN_SLOTS_3D = [
+    { ax: 0.95, ay: 0.65, az: 0.45, lx: 1.95, ly: 0.95, lz: 0.55 },
+    { ax: 1.15, ay: -0.35, az: -0.35, lx: 2.1, ly: -0.45, lz: -0.25 },
+    { ax: -0.85, ay: -0.75, az: 0.65, lx: -1.65, ly: -1.05, lz: 0.75 },
+    { ax: 0.35, ay: -0.95, az: 0.85, lx: 0.95, ly: -1.35, lz: 0.95 },
+    { ax: -0.2, ay: 1.05, az: -0.65, lx: 0.65, ly: 1.45, lz: -0.55 },
+    { ax: 1.05, ay: 0.15, az: -0.95, lx: 1.85, ly: 0.25, lz: -0.95 }
+  ];
 
-    for (const [k, el] of plateCache.entries()) {
-      if (k < keepMin || k > keepMax) {
-        el.remove();
-        plateCache.delete(k);
-      }
+  let activePins = [];
+  let selectedPinIdx = -1;
+
+  const closePinFocus = () => {
+    selectedPinIdx = -1;
+    pinFocusCard.hidden = true;
+    activePins.forEach((p) => p.el.classList.remove('is-selected'));
+    cam.focusYaw = 0;
+    cam.focusPitch = 0;
+    cam.focusZoom = 0;
+  };
+
+  btnFocusClose.addEventListener('click', closePinFocus);
+
+  const selectPin = (idx) => {
+    const p = activePins[idx];
+    if (!p) return;
+    if (selectedPinIdx === idx) {
+      closePinFocus();
+      return;
     }
+    selectedPinIdx = idx;
+    activePins.forEach((item, i) => item.el.classList.toggle('is-selected', i === idx));
 
-    for (let i = keepMin; i <= keepMax; i++) {
-      let el = plateCache.get(i);
-      if (!el) {
-        el = buildPlateEl(chapters[i]);
-        corridorSpace.appendChild(el);
-        plateCache.set(i, el);
-      }
+    focusTag.textContent = p.block.tag || `NODE 0${idx + 1}`;
+    focusTitle.textContent = p.block.title || p.block.tag || '空间注记';
+    focusBody.textContent = p.block.body || p.block.title;
+    pinFocusCard.hidden = false;
 
-      const delta = i - pos;
-      let tz = 0;
-      let ty = 0;
-      let opacity = 1;
-      let scale = 1;
+    /* Smoothly steer 3D camera toward the selected 3D spatial anchor */
+    cam.focusYaw = Math.atan2(p.slot.ax, 2.5) * 0.55;
+    cam.focusPitch = -p.slot.ay * 0.18;
+    cam.focusZoom = -0.55;
+  };
 
-      if (delta >= 0) {
-        /* Ahead in the 3D spatial tunnel */
-        tz = -delta * 760;
-        ty = delta * 18;
-        opacity = Math.max(0, 1 - delta * 0.48);
-        scale = Math.max(0.7, 1 - delta * 0.08);
+  const mountSceneTypography = (idx) => {
+    const ch = chapters[idx];
+    const gene = WORLD_GENES[idx];
+
+    document.documentElement.style.setProperty('--accent', gene.cssAccent);
+    document.documentElement.style.setProperty('--accent2', gene.cssAccent2);
+
+    hudActLabel.textContent = ch.actName;
+    hudSceneTag.textContent = `${pad2(ch.num)} · ${gene.typeName}`;
+    dockIndex.textContent = `${pad2(ch.num)} / 60 · ${ch.navTitle}`;
+    scrubberBar.setAttribute('aria-valuenow', String(ch.num));
+
+    spatialHero.classList.add('is-shifting');
+    window.setTimeout(() => {
+      heroKicker.textContent = ch.kicker;
+      heroHeadline.textContent = ch.headline;
+      heroLead.textContent = ch.lead || '';
+
+      if (ch.plain) {
+        heroPlain.hidden = false;
+        heroPlain.innerHTML = `<strong>通俗解读</strong>${ch.plain.replace(/^说人话：/, '')}`;
       } else {
-        /* Passing past the viewer behind the camera */
-        tz = -delta * 540;
-        ty = delta * 16;
-        opacity = Math.max(0, 1 + delta * 1.45);
-        scale = 1 - delta * 0.14;
+        heroPlain.hidden = true;
       }
+      spatialHero.classList.remove('is-shifting');
+    }, 90);
 
-      el.style.transform = `translate3d(-50%, calc(-50% + ${ty.toFixed(1)}px), ${tz.toFixed(1)}px) scale(${scale.toFixed(3)})`;
-      el.style.opacity = opacity.toFixed(3);
-      el.style.zIndex = String(100 - Math.round(Math.abs(delta) * 10));
-      el.classList.toggle('is-focus', Math.abs(delta) < 0.35);
+    /* Rebuild 3D-anchored interactive pins & wires */
+    closePinFocus();
+    spatialPins.innerHTML = '';
+    wiresSvg.innerHTML = '';
+    activePins = [];
+
+    const visibleBlocks = ch.blocks.slice(0, 5);
+    visibleBlocks.forEach((b, i) => {
+      const slot = PIN_SLOTS_3D[(i + idx) % PIN_SLOTS_3D.length];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'world-pin';
+
+      const shortTitle = (b.title || b.body || '').slice(0, 34);
+      btn.innerHTML = `
+        <span class="pin-beacon"></span>
+        <span class="pin-label">
+          <span class="pin-tag">${b.tag || `NODE 0${i + 1}`}</span>
+          <span class="pin-title">${shortTitle}${(b.title || b.body || '').length > 34 ? '…' : ''}</span>
+        </span>
+      `;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectPin(i);
+      });
+      spatialPins.appendChild(btn);
+
+      const line = document.createElementNS(SVG_NS, 'line');
+      line.setAttribute('stroke', gene.cssAccent);
+      line.setAttribute('stroke-width', '1');
+      line.setAttribute('stroke-opacity', '0.52');
+      line.setAttribute('stroke-dasharray', '3 3');
+      wiresSvg.appendChild(line);
+
+      const dot = document.createElementNS(SVG_NS, 'circle');
+      dot.setAttribute('r', '2.5');
+      dot.setAttribute('fill', gene.cssAccent);
+      wiresSvg.appendChild(dot);
+
+      activePins.push({ el: btn, line, dot, slot, block: b });
+    });
+
+    /* Sync Full Reader Drawer content */
+    readerTitle.textContent = `${pad2(ch.num)} / 60 · ${ch.headline}`;
+    readerBody.innerHTML = '';
+    if (ch.lead) {
+      const p = document.createElement('p');
+      p.style.fontSize = '14.5px';
+      p.style.lineHeight = '1.7';
+      p.style.color = 'rgba(247,244,238,0.88)';
+      p.textContent = ch.lead;
+      readerBody.appendChild(p);
     }
+    ch.blocks.forEach((b) => {
+      const item = document.createElement('div');
+      item.className = 'reader-item';
+      item.innerHTML = `
+        ${b.title || b.tag ? `<h3>${b.tag ? `[${b.tag}] ` : ''}${b.title || ''}</h3>` : ''}
+        ${b.body ? `<p>${b.body}</p>` : ''}
+      `;
+      readerBody.appendChild(item);
+    });
+    if (ch.plain) {
+      const plain = document.createElement('div');
+      plain.className = 'reader-item';
+      plain.innerHTML = `<h3>通俗解读</h3><p>${ch.plain.replace(/^说人话：/, '')}</p>`;
+      readerBody.appendChild(plain);
+    }
+
+    Array.from(atlasGrid.children).forEach((cell, i) => {
+      cell.classList.toggle('is-current', i === idx);
+    });
+
+    symphony.setAct(ch.act);
   };
 
-  /* Build 7 Act Tabs & 60-Scene Blueprint Modal */
-  const actStarts = [];
-  chapters.forEach((ch, idx) => {
-    if (actStarts[ch.act] === undefined) {
-      actStarts[ch.act] = { idx, name: ch.actName };
-    }
-
+  /* Build 60-World Atlas Modal */
+  chapters.forEach((ch, i) => {
+    const g = WORLD_GENES[i];
     const cell = document.createElement('button');
     cell.type = 'button';
-    cell.className = 'bp-cell';
+    cell.className = 'atlas-cell';
     cell.innerHTML = `
-      <span class="bp-meta"><span>${pad2(ch.num)}</span><span>${ch.actName.split('·')[0].trim()}</span></span>
-      <span class="bp-title">${ch.navTitle}</span>
+      <span class="atlas-top"><span>${pad2(ch.num)} · ${g.typeName}</span><span>ACT ${ch.act}</span></span>
+      <span class="atlas-name">${ch.navTitle}</span>
     `;
     cell.addEventListener('click', () => {
-      closeBlueprint();
-      flyTo(idx);
+      atlasModal.hidden = true;
+      btnAtlas.setAttribute('aria-expanded', 'false');
+      travelTo(i);
     });
-    blueprintGrid.appendChild(cell);
+    atlasGrid.appendChild(cell);
   });
 
-  actStarts.forEach((info, actNum) => {
-    if (!info) return;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'act-tab';
-    btn.setAttribute('role', 'tab');
-    btn.textContent = info.name;
-    btn.addEventListener('click', () => flyTo(info.idx));
-    actTabsEl.appendChild(btn);
-  });
+  /* =========================================================
+     5. Navigation, Drag Orbit & Main Render Loop
+     ========================================================= */
+  let targetPos = 0;
+  let smoothPos = 0;
+  let shownIdx = -1;
+  let isCruising = false;
+  let isPure = false;
+  let userTouchedAudio = false;
 
-  const openBlueprint = () => {
-    blueprintModal.hidden = false;
-    btnIndex.setAttribute('aria-expanded', 'true');
+  const cam = {
+    dragging: false,
+    lx: 0,
+    ly: 0,
+    yaw: 0,
+    pitch: 0,
+    tyaw: 0,
+    tpitch: 0,
+    focusYaw: 0,
+    focusPitch: 0,
+    focusZoom: 0
   };
 
-  const closeBlueprint = () => {
-    blueprintModal.hidden = true;
-    btnIndex.setAttribute('aria-expanded', 'false');
-  };
-
-  const flyTo = (idx) => {
+  const travelTo = (idx) => {
     const next = Math.max(0, Math.min(maxPos, idx));
-    if (!userTouchedSound && !symphony.playing && activeIdx === 0 && next > 0) {
-      syncSoundUI(symphony.toggle());
+    if (!userTouchedAudio && !symphony.playing && shownIdx === 0 && next > 0) {
+      syncAudioUI(symphony.toggle());
     }
     targetPos = next;
   };
@@ -756,226 +1006,242 @@
     isCruising = !isCruising;
     btnCruise.classList.toggle('is-active', isCruising);
     btnCruise.setAttribute('aria-pressed', String(isCruising));
-    cruiseText.textContent = isCruising ? '暂停穿行' : '自动穿行';
-    if (isCruising && !userTouchedSound && !symphony.playing) {
-      syncSoundUI(symphony.toggle());
+    cruiseLabel.textContent = isCruising ? '暂停穿梭' : '自动穿梭';
+    if (isCruising && !userTouchedAudio && !symphony.playing) {
+      syncAudioUI(symphony.toggle());
     }
   };
 
   const togglePure = () => {
-    isPureMode = !isPureMode;
-    document.body.classList.toggle('pure-mode', isPureMode);
-    btnPure.classList.toggle('is-active', isPureMode);
-    btnPure.setAttribute('aria-pressed', String(isPureMode));
-    pureText.textContent = isPureMode ? '恢复文字' : '纯享实体 3D';
+    isPure = !isPure;
+    document.body.classList.toggle('pure-view', isPure);
+    btnPure.classList.toggle('is-active', isPure);
+    btnPure.setAttribute('aria-pressed', String(isPure));
+    pureLabel.textContent = isPure ? '恢复文字' : '纯净视界';
   };
 
-  btnOrigin.addEventListener('click', () => flyTo(0));
-  btnPrev.addEventListener('click', () => flyTo(Math.round(targetPos) - 1));
-  btnNext.addEventListener('click', () => flyTo(Math.round(targetPos) + 1));
+  btnHome.addEventListener('click', () => travelTo(0));
+  btnPrev.addEventListener('click', () => travelTo(Math.round(targetPos) - 1));
+  btnNext.addEventListener('click', () => travelTo(Math.round(targetPos) + 1));
   btnCruise.addEventListener('click', toggleCruise);
   btnPure.addEventListener('click', togglePure);
-  btnIndex.addEventListener('click', () => (blueprintModal.hidden ? openBlueprint() : closeBlueprint()));
-  btnIndexClose.addEventListener('click', closeBlueprint);
 
-  rulerTrack.addEventListener('click', (e) => {
-    const r = rulerTrack.getBoundingClientRect();
-    const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
-    flyTo(Math.round(ratio * maxPos));
+  btnReader.addEventListener('click', () => {
+    readerDrawer.hidden = !readerDrawer.hidden;
+    btnReader.setAttribute('aria-expanded', String(!readerDrawer.hidden));
+  });
+  btnReaderClose.addEventListener('click', () => {
+    readerDrawer.hidden = true;
+    btnReader.setAttribute('aria-expanded', 'false');
   });
 
-  /* Wheel drives smooth Z-axis spatial travel (respects inner plate scrolling) */
-  let wheelAcc = 0;
+  btnAtlas.addEventListener('click', () => {
+    atlasModal.hidden = !atlasModal.hidden;
+    btnAtlas.setAttribute('aria-expanded', String(!atlasModal.hidden));
+  });
+  btnAtlasClose.addEventListener('click', () => {
+    atlasModal.hidden = true;
+    btnAtlas.setAttribute('aria-expanded', 'false');
+  });
+
+  scrubberBar.addEventListener('click', (e) => {
+    const r = scrubberBar.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    travelTo(Math.round(ratio * maxPos));
+  });
+
+  /* Continuous smooth morphing wheel travel across all 60 worlds */
   window.addEventListener('wheel', (e) => {
-    if (!blueprintModal.hidden) return;
-    if (!isPureMode && e.target instanceof Element) {
-      const scroller = e.target.closest('.plate-scroll');
-      if (scroller) {
-        const down = scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 2;
-        const up = scroller.scrollTop > 2;
-        if ((e.deltaY > 0 && down) || (e.deltaY < 0 && up)) return;
-      }
-    }
+    if (!atlasModal.hidden) return;
+    if (!readerDrawer.hidden && e.target instanceof Element && e.target.closest('.reader-drawer')) return;
+    if (!pinFocusCard.hidden && e.target instanceof Element && e.target.closest('.pin-focus-card')) return;
     if (isCruising) toggleCruise();
-    wheelAcc += e.deltaY;
-    if (Math.abs(wheelAcc) >= 65) {
-      const step = wheelAcc > 0 ? 1 : -1;
-      wheelAcc = 0;
-      flyTo(Math.round(targetPos) + step);
-    }
+    targetPos = Math.max(0, Math.min(maxPos, targetPos + e.deltaY * 0.0022));
   }, { passive: true });
 
-  /* Drag background canvas to orbit 3D raymarched world */
-  rayCanvas.addEventListener('pointerdown', (e) => {
-    camDrag.down = true;
-    camDrag.lx = e.clientX;
-    camDrag.ly = e.clientY;
-    rayCanvas.setPointerCapture?.(e.pointerId);
+  /* 360-degree pointer orbit */
+  worldCanvas.addEventListener('pointerdown', (e) => {
+    cam.dragging = true;
+    cam.lx = e.clientX;
+    cam.ly = e.clientY;
+    worldCanvas.setPointerCapture?.(e.pointerId);
   });
 
-  rayCanvas.addEventListener('pointermove', (e) => {
-    if (!camDrag.down) {
-      camDrag.tyaw = (e.clientX / window.innerWidth - 0.5) * 0.32;
-      camDrag.tpitch = (e.clientY / window.innerHeight - 0.5) * 0.22;
+  worldCanvas.addEventListener('pointermove', (e) => {
+    if (!cam.dragging) {
+      cam.tyaw = (e.clientX / vw - 0.5) * 0.36;
+      cam.tpitch = (e.clientY / vh - 0.5) * 0.24;
       return;
     }
-    camDrag.tyaw += (e.clientX - camDrag.lx) * 0.006;
-    camDrag.tpitch = Math.max(-0.85, Math.min(0.85, camDrag.tpitch + (e.clientY - camDrag.ly) * 0.005));
-    camDrag.lx = e.clientX;
-    camDrag.ly = e.clientY;
+    cam.tyaw += (e.clientX - cam.lx) * 0.0065;
+    cam.tpitch = Math.max(-0.95, Math.min(0.95, cam.tpitch + (e.clientY - cam.ly) * 0.0055));
+    cam.lx = e.clientX;
+    cam.ly = e.clientY;
   });
 
-  const endOrbit = () => { camDrag.down = false; };
-  rayCanvas.addEventListener('pointerup', endOrbit);
-  rayCanvas.addEventListener('pointercancel', endOrbit);
+  const endDrag = () => { cam.dragging = false; };
+  worldCanvas.addEventListener('pointerup', endDrag);
+  worldCanvas.addEventListener('pointercancel', endDrag);
 
   /* Keyboard shortcuts */
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !blueprintModal.hidden) { closeBlueprint(); return; }
-    if (e.key === 'g' || e.key === 'G') { blueprintModal.hidden ? openBlueprint() : closeBlueprint(); return; }
-    if (!blueprintModal.hidden) return;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ' || e.key === 'PageDown') {
-      if (e.target.tagName !== 'BUTTON') { e.preventDefault(); flyTo(Math.round(targetPos) + 1); }
+    if (e.key === 'Escape') {
+      if (!atlasModal.hidden) { atlasModal.hidden = true; btnAtlas.setAttribute('aria-expanded', 'false'); return; }
+      if (!readerDrawer.hidden) { readerDrawer.hidden = true; btnReader.setAttribute('aria-expanded', 'false'); return; }
+      closePinFocus();
+      return;
+    }
+    if (e.key === 'g' || e.key === 'G') { btnAtlas.click(); return; }
+    if (e.key === 'r' || e.key === 'R') { btnReader.click(); return; }
+    if (!atlasModal.hidden) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+      if (e.target.tagName !== 'BUTTON') { e.preventDefault(); travelTo(Math.round(targetPos) + 1); }
     } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
       e.preventDefault();
-      flyTo(Math.round(targetPos) - 1);
+      travelTo(Math.round(targetPos) - 1);
     } else if (e.key === 'a' || e.key === 'A') {
       toggleCruise();
     } else if (e.key === 'h' || e.key === 'H') {
       togglePure();
     } else if (e.key === 'm' || e.key === 'M') {
-      userTouchedSound = true;
-      syncSoundUI(symphony.toggle());
+      userTouchedAudio = true;
+      syncAudioUI(symphony.toggle());
     }
   });
 
-  /* Touch swipe on viewport */
-  let touchX = 0;
-  let touchY = 0;
-  window.addEventListener('touchstart', (e) => {
-    if (e.touches.length === 1) {
-      touchX = e.touches[0].clientX;
-      touchY = e.touches[0].clientY;
-    }
-  }, { passive: true });
-  window.addEventListener('touchend', (e) => {
-    if (e.changedTouches.length !== 1 || !blueprintModal.hidden) return;
-    const dx = e.changedTouches[0].clientX - touchX;
-    const dy = e.changedTouches[0].clientY - touchY;
-    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-      flyTo(Math.round(targetPos) + (dx < 0 ? 1 : -1));
-    }
-  }, { passive: true });
-
-  /* =========================================================
-     4. Real-Time Render Loop (Raymarching + 3D Corridor + FFT)
-     ========================================================= */
-  let smoothAct = 0;
-  let lastFrame = performance.now();
-  let fpsCount = 0;
+  const lerp = (a, b, t) => a + (b - a) * t;
+  let lastT = performance.now();
+  let fpsFrames = 0;
   let lastFps = performance.now();
   let rafId = 0;
 
-  const updateMeta = (idx) => {
-    if (idx === activeIdx) return;
-    activeIdx = idx;
-    const ch = chapters[idx];
-    footCounter.textContent = `${pad2(ch.num)} / 60 · ${ch.navTitle}`;
-    rulerTrack.setAttribute('aria-valuenow', String(ch.num));
-
-    if (ch.act !== activeAct) {
-      activeAct = ch.act;
-      document.body.dataset.act = String(activeAct);
-      chronoAct.textContent = ch.actName;
-      if (symphony.playing) symphony.setMovement(activeAct);
-      Array.from(actTabsEl.children).forEach((b, i) => {
-        b.classList.toggle('is-active', i === activeAct);
-        b.setAttribute('aria-selected', String(i === activeAct));
-      });
-    }
-
-    Array.from(blueprintGrid.children).forEach((c, i) => {
-      c.classList.toggle('is-current', i === idx);
-    });
-  };
-
-  const frame = (now) => {
-    const dt = Math.min(0.05, (now - lastFrame) * 0.001);
-    lastFrame = now;
+  const render = (now) => {
+    const dt = Math.min(0.05, (now - lastT) * 0.001);
+    lastT = now;
     const t = now * 0.001;
 
     if (isCruising) {
-      targetPos += dt * 0.16;
+      targetPos += dt * 0.2;
       if (targetPos >= maxPos) {
         targetPos = maxPos;
         toggleCruise();
       }
     }
 
-    smoothPos += (targetPos - smoothPos) * (reducedMotion ? 1 : 0.1);
-    if (Math.abs(targetPos - smoothPos) < 0.0005) smoothPos = targetPos;
+    smoothPos += (targetPos - smoothPos) * (reducedMotion ? 1 : 0.09);
+    if (Math.abs(targetPos - smoothPos) < 0.0004) smoothPos = targetPos;
 
     const nearest = Math.round(smoothPos);
-    updateMeta(nearest);
-    syncCorridorPlates(smoothPos);
+    if (nearest !== shownIdx) {
+      shownIdx = nearest;
+      mountSceneTypography(nearest);
+    }
 
     const pct = (smoothPos / maxPos) * 100;
-    rulerFill.style.width = `${pct.toFixed(2)}%`;
-    rulerCursor.style.left = `${pct.toFixed(2)}%`;
+    scrubberFill.style.width = `${pct.toFixed(2)}%`;
+    scrubberKnob.style.left = `${pct.toFixed(2)}%`;
 
-    const targetAct = chapters[nearest].act;
-    smoothAct += (targetAct - smoothAct) * 0.06;
+    const idxA = Math.min(maxPos, Math.floor(smoothPos));
+    const idxB = Math.min(maxPos, idxA + 1);
+    const morph = smoothPos - idxA;
+    const gA = WORLD_GENES[idxA];
+    const gB = WORLD_GENES[idxB];
 
-    camDrag.yaw += (camDrag.tyaw - camDrag.yaw) * 0.08;
-    camDrag.pitch += (camDrag.tpitch - camDrag.pitch) * 0.08;
+    const col1 = [lerp(gA.col1[0], gB.col1[0], morph), lerp(gA.col1[1], gB.col1[1], morph), lerp(gA.col1[2], gB.col1[2], morph)];
+    const col2 = [lerp(gA.col2[0], gB.col2[0], morph), lerp(gA.col2[1], gB.col2[1], morph), lerp(gA.col2[2], gB.col2[2], morph)];
+
+    cam.yaw += ((cam.tyaw + cam.focusYaw) - cam.yaw) * 0.075;
+    cam.pitch += ((cam.tpitch + cam.focusPitch) - cam.pitch) * 0.075;
 
     const energy = symphony.getEnergy();
-    drawMeter();
+    const camDist = lerp(gA.cam.dist, gB.cam.dist, morph) + cam.focusZoom - energy * 0.16;
+    const finalYaw = lerp(gA.cam.yaw, gB.cam.yaw, morph) + cam.yaw + (reducedMotion ? 0 : Math.sin(t * 0.22) * 0.08);
+    const finalPitch = lerp(gA.cam.pitch, gB.cam.pitch, morph) + cam.pitch;
 
-    if (rayReady && gl) {
-      gl.useProgram(rayProg);
-      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
-      gl.enableVertexAttribArray(rayLoc.aPos);
-      gl.vertexAttribPointer(rayLoc.aPos, 2, gl.FLOAT, false, 0, 0);
-      gl.uniform2f(rayLoc.uRes, rw, rh);
-      gl.uniform1f(rayLoc.uTime, reducedMotion ? 0 : t);
-      gl.uniform1f(rayLoc.uAct, smoothAct);
-      gl.uniform1f(rayLoc.uTravel, smoothPos);
-      gl.uniform1f(rayLoc.uYaw, camDrag.yaw);
-      gl.uniform1f(rayLoc.uPitch, camDrag.pitch);
-      gl.uniform1f(rayLoc.uEnergy, energy);
+    drawScope(gA.cssAccent);
+
+    /* Subtle 3D parallax sway on the frameless hero typography */
+    spatialHero.style.transform = `translate3d(${(-cam.yaw * 24).toFixed(1)}px, ${(-cam.pitch * 18).toFixed(1)}px, 0)`;
+
+    /* Project all 3D world-space interactive pins & SVG leader lines to live screen coords */
+    const morphFade = 1 - Math.sin(morph * Math.PI) * 0.65;
+    activePins.forEach((pin, i) => {
+      const floatY = Math.sin(t * 1.4 + i * 1.2) * 0.08;
+      const anchor = project3D(pin.slot.ax, pin.slot.ay + floatY, pin.slot.az, camDist, finalYaw, finalPitch);
+      const labelPt = project3D(pin.slot.lx, pin.slot.ly + floatY, pin.slot.lz, camDist, finalYaw, finalPitch);
+
+      if (!anchor || !labelPt) {
+        pin.el.style.opacity = '0';
+        pin.line.setAttribute('stroke-opacity', '0');
+        pin.dot.setAttribute('opacity', '0');
+        return;
+      }
+
+      const clampedX = Math.max(24, Math.min(vw - 260, labelPt.x));
+      const clampedY = Math.max(82, Math.min(vh - 120, labelPt.y));
+      const depthScale = Math.max(0.84, Math.min(1.08, 4.6 / labelPt.depth));
+
+      pin.el.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${clampedY.toFixed(1)}px, 0) scale(${depthScale.toFixed(3)})`;
+      pin.el.style.opacity = (morphFade * (selectedPinIdx >= 0 && selectedPinIdx !== i ? 0.35 : 0.96)).toFixed(2);
+
+      pin.line.setAttribute('x1', anchor.x.toFixed(1));
+      pin.line.setAttribute('y1', anchor.y.toFixed(1));
+      pin.line.setAttribute('x2', (clampedX + 5).toFixed(1));
+      pin.line.setAttribute('y2', (clampedY + 14).toFixed(1));
+      pin.line.setAttribute('stroke-opacity', (0.5 * morphFade).toFixed(2));
+
+      pin.dot.setAttribute('cx', anchor.x.toFixed(1));
+      pin.dot.setAttribute('cy', anchor.y.toFixed(1));
+      pin.dot.setAttribute('opacity', morphFade.toFixed(2));
+    });
+
+    /* Render 60-World Parametric GLSL Raymarching Frame */
+    if (glOk && gl) {
+      gl.useProgram(prog);
+      gl.bindBuffer(gl.ARRAY_BUFFER, qBuf);
+      gl.enableVertexAttribArray(loc.aPos);
+      gl.vertexAttribPointer(loc.aPos, 2, gl.FLOAT, false, 0, 0);
+      gl.uniform2f(loc.uRes, rw, rh);
+      gl.uniform1f(loc.uTime, reducedMotion ? 0 : t);
+      gl.uniform1f(loc.uTypeA, gA.type);
+      gl.uniform1f(loc.uTypeB, gB.type);
+      gl.uniform1f(loc.uMorph, morph);
+      gl.uniform4fv(loc.uGeneA, gA.gene);
+      gl.uniform4fv(loc.uGeneB, gB.gene);
+      gl.uniform3fv(loc.uCol1, col1);
+      gl.uniform3fv(loc.uCol2, col2);
+      gl.uniform1f(loc.uCamDist, camDist);
+      gl.uniform1f(loc.uYaw, finalYaw);
+      gl.uniform1f(loc.uPitch, finalPitch);
+      gl.uniform1f(loc.uEnergy, energy);
+      gl.uniform1f(loc.uTravel, smoothPos);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     } else if (fbCtx) {
-      fbCtx.fillStyle = '#0c0b0a';
+      fbCtx.fillStyle = '#07080c';
       fbCtx.fillRect(0, 0, rw, rh);
     }
 
-    fpsCount += 1;
+    fpsFrames += 1;
     if (now - lastFps >= 750) {
-      const fps = Math.round((fpsCount * 1000) / (now - lastFps));
-      if (footEngine) {
-        footEngine.textContent = rayReady
-          ? `GLSL SDF RAYMARCHING · ${fps} FPS`
-          : `FALLBACK 2D · ${fps} FPS`;
-      }
-      fpsCount = 0;
+      const fps = Math.round((fpsFrames * 1000) / (now - lastFps));
+      if (gpuStat) gpuStat.textContent = glOk ? `60-WORLD SDF · ${fps} FPS` : `FALLBACK · ${fps} FPS`;
+      fpsFrames = 0;
       lastFps = now;
     }
 
-    rafId = window.requestAnimationFrame(frame);
+    rafId = window.requestAnimationFrame(render);
   };
 
-  updateMeta(0);
-  syncCorridorPlates(0);
-  rafId = window.requestAnimationFrame(frame);
+  mountSceneTypography(0);
+  rafId = window.requestAnimationFrame(render);
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && rafId) {
       window.cancelAnimationFrame(rafId);
       rafId = 0;
     } else if (!document.hidden && !rafId) {
-      lastFrame = performance.now();
-      rafId = window.requestAnimationFrame(frame);
+      lastT = performance.now();
+      rafId = window.requestAnimationFrame(render);
     }
   });
 })();
