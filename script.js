@@ -627,201 +627,225 @@
   };
 
   /* =========================================================
-     3. Pure Native WebGL GPU 3D Shader Engine
+     3. Pure Native WebGL GPU 3D Shader Engine (with safe fallback)
      ========================================================= */
-  const gl = glCanvas.getContext('webgl', {
-    antialias: true,
-    alpha: false,
-    powerPreference: 'high-performance'
-  });
+  const GL_PRECISION = `
+    #ifdef GL_FRAGMENT_PRECISION_HIGH
+      precision highp float;
+    #else
+      precision mediump float;
+    #endif
+  `;
 
-  if (!gl) {
-    perfTelemetry.textContent = 'WebGL 不可用';
-    return;
+  let gl = null;
+  let bgProg = null;
+  let ptProg = null;
+  let quadBuf = null;
+  let shapeBuffers = [];
+  let seedBuf = null;
+  let bgLoc = null;
+  let ptLoc = null;
+  let glReady = false;
+  let fallbackCtx = null;
+  let fallbackShapes = null;
+
+  try {
+    gl = glCanvas.getContext('webgl', {
+      antialias: true,
+      alpha: false,
+      powerPreference: 'high-performance'
+    }) || glCanvas.getContext('experimental-webgl');
+
+    if (!gl) throw new Error('WebGL unavailable');
+
+    const compileShader = (type, src) => {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+        throw new Error(gl.getShaderInfoLog(sh) || 'Shader compile failed');
+      }
+      return sh;
+    };
+
+    const createProgram = (vsSrc, fsSrc) => {
+      const prog = gl.createProgram();
+      gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, vsSrc));
+      gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+        throw new Error(gl.getProgramInfoLog(prog) || 'Program link failed');
+      }
+      return prog;
+    };
+
+    /* Pass 1: Volumetric Nebula Backdrop Shader */
+    bgProg = createProgram(
+      `
+      ${GL_PRECISION}
+      attribute vec2 aQuad;
+      varying vec2 vUv;
+      void main() {
+        vUv = aQuad * 0.5 + 0.5;
+        gl_Position = vec4(aQuad, 0.0, 1.0);
+      }
+      `,
+      `
+      ${GL_PRECISION}
+      varying vec2 vUv;
+      uniform float uTime;
+      uniform vec3 uColA;
+      uniform vec3 uColB;
+      uniform float uEnergy;
+      uniform float uCenterOffset;
+
+      void main() {
+        vec2 center = vec2(0.5 + uCenterOffset * 0.5, 0.5);
+        vec2 p = vUv - center;
+        float dist = length(p * vec2(1.35, 1.0));
+
+        float wave = sin(p.x * 4.5 + uTime * 0.25) * cos(p.y * 4.0 - uTime * 0.2) * 0.5 + 0.5;
+        vec3 nebula = mix(uColA, uColB, wave);
+
+        float glow = exp(-dist * 2.4) * (0.28 + uEnergy * 0.24);
+        float outer = exp(-dist * 1.1) * 0.1;
+        vec3 col = vec3(0.015, 0.02, 0.038) + nebula * (glow + outer);
+
+        float vig = smoothstep(1.35, 0.22, dist);
+        col *= (0.48 + 0.52 * vig);
+        gl_FragColor = vec4(col, 1.0);
+      }
+      `
+    );
+
+    /* Pass 2: 24,000-Particle 3D GPU Morphing & Bokeh Shader */
+    ptProg = createProgram(
+      `
+      ${GL_PRECISION}
+      attribute vec3 aPosA;
+      attribute vec3 aPosB;
+      attribute float aSeed;
+
+      uniform float uMorph;
+      uniform float uTime;
+      uniform float uEnergy;
+      uniform float uPixelRatio;
+      uniform float uCenterOffset;
+      uniform mat4 uMvp;
+
+      varying float vSeed;
+      varying float vDepth;
+      varying float vBurst;
+
+      void main() {
+        float m = uMorph * uMorph * (3.0 - 2.0 * uMorph);
+        vec3 pos = mix(aPosA, aPosB, m);
+
+        /* Dramatic 3D swirl burst mid-transition between scenes */
+        float burst = sin(m * 3.14159265);
+        float swirlAngle = burst * (1.8 + aSeed * 1.4);
+        float cs = cos(swirlAngle);
+        float sn = sin(swirlAngle);
+        vec2 rotXZ = vec2(pos.x * cs - pos.z * sn, pos.x * sn + pos.z * cs);
+        pos.x = rotXZ.x;
+        pos.z = rotXZ.y;
+        pos += normalize(pos + vec3(0.0001)) * burst * (0.25 + aSeed * 0.55);
+
+        /* Subtle living 3D drift & music reactivity */
+        float phase = aSeed * 6.28318 + uTime * 0.85;
+        pos.x += sin(phase + pos.y * 1.7) * (0.022 + uEnergy * 0.045);
+        pos.y += cos(phase * 0.9 + pos.z * 1.7) * (0.022 + uEnergy * 0.045);
+        pos.z += sin(phase * 1.1 + pos.x * 1.7) * 0.02;
+
+        vec4 clip = uMvp * vec4(pos, 1.0);
+        clip.x += uCenterOffset * clip.w;
+        gl_Position = clip;
+
+        float depth = max(1.2, clip.w);
+        vDepth = depth;
+        vSeed = aSeed;
+        vBurst = burst;
+
+        float baseSize = (12.0 + aSeed * 14.0 + uEnergy * 10.0) * uPixelRatio;
+        gl_PointSize = clamp(baseSize / depth, 1.4, 24.0);
+      }
+      `,
+      `
+      ${GL_PRECISION}
+      varying float vSeed;
+      varying float vDepth;
+      varying float vBurst;
+
+      uniform vec3 uColA;
+      uniform vec3 uColB;
+      uniform float uEnergy;
+
+      void main() {
+        vec2 uv = gl_PointCoord - vec2(0.5);
+        float d = length(uv);
+        if (d > 0.5) discard;
+
+        float core = smoothstep(0.5, 0.04, d);
+        float hotspot = smoothstep(0.24, 0.0, d);
+
+        vec3 col = mix(uColA, uColB, vSeed);
+        col = mix(col, vec3(1.0), hotspot * (0.68 + uEnergy * 0.32 + vBurst * 0.25));
+
+        float depthFade = clamp(1.5 - vDepth * 0.11, 0.32, 1.0);
+        float alpha = core * depthFade * (0.66 + uEnergy * 0.25);
+        gl_FragColor = vec4(col * alpha, alpha);
+      }
+      `
+    );
+
+    quadBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+
+    shapeBuffers = scenes.map((sc) => {
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, generateShape(sc.shape, PARTICLE_COUNT), gl.STATIC_DRAW);
+      return buf;
+    });
+
+    const seeds = new Float32Array(PARTICLE_COUNT);
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      seeds[i] = ((i * 2654435761) % 10000) / 10000;
+    }
+    seedBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, seedBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, seeds, gl.STATIC_DRAW);
+
+    bgLoc = {
+      aQuad: gl.getAttribLocation(bgProg, 'aQuad'),
+      uTime: gl.getUniformLocation(bgProg, 'uTime'),
+      uColA: gl.getUniformLocation(bgProg, 'uColA'),
+      uColB: gl.getUniformLocation(bgProg, 'uColB'),
+      uEnergy: gl.getUniformLocation(bgProg, 'uEnergy'),
+      uCenterOffset: gl.getUniformLocation(bgProg, 'uCenterOffset')
+    };
+
+    ptLoc = {
+      aPosA: gl.getAttribLocation(ptProg, 'aPosA'),
+      aPosB: gl.getAttribLocation(ptProg, 'aPosB'),
+      aSeed: gl.getAttribLocation(ptProg, 'aSeed'),
+      uMorph: gl.getUniformLocation(ptProg, 'uMorph'),
+      uTime: gl.getUniformLocation(ptProg, 'uTime'),
+      uEnergy: gl.getUniformLocation(ptProg, 'uEnergy'),
+      uPixelRatio: gl.getUniformLocation(ptProg, 'uPixelRatio'),
+      uCenterOffset: gl.getUniformLocation(ptProg, 'uCenterOffset'),
+      uMvp: gl.getUniformLocation(ptProg, 'uMvp'),
+      uColA: gl.getUniformLocation(ptProg, 'uColA'),
+      uColB: gl.getUniformLocation(ptProg, 'uColB')
+    };
+
+    glReady = true;
+  } catch (err) {
+    console.warn('WebGL fallback to 2D 3D-projection:', err);
+    fallbackCtx = glCanvas.getContext('2d');
+    fallbackShapes = scenes.map((sc) => generateShape(sc.shape, 2600));
   }
-
-  const compileShader = (type, src) => {
-    const sh = gl.createShader(type);
-    gl.shaderSource(sh, src);
-    gl.compileShader(sh);
-    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-      throw new Error(gl.getShaderInfoLog(sh));
-    }
-    return sh;
-  };
-
-  const createProgram = (vsSrc, fsSrc) => {
-    const prog = gl.createProgram();
-    gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, vsSrc));
-    gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, fsSrc));
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-      throw new Error(gl.getProgramInfoLog(prog));
-    }
-    return prog;
-  };
-
-  /* Pass 1: Volumetric Nebula Backdrop Shader */
-  const bgProg = createProgram(
-    `
-    attribute vec2 aQuad;
-    varying vec2 vUv;
-    void main() {
-      vUv = aQuad * 0.5 + 0.5;
-      gl_Position = vec4(aQuad, 0.0, 1.0);
-    }
-    `,
-    `
-    precision mediump float;
-    varying vec2 vUv;
-    uniform float uTime;
-    uniform vec3 uColA;
-    uniform vec3 uColB;
-    uniform float uEnergy;
-    uniform float uCenterOffset;
-
-    void main() {
-      vec2 center = vec2(0.5 + uCenterOffset * 0.5, 0.5);
-      vec2 p = vUv - center;
-      float dist = length(p * vec2(1.35, 1.0));
-
-      float wave = sin(p.x * 4.5 + uTime * 0.25) * cos(p.y * 4.0 - uTime * 0.2) * 0.5 + 0.5;
-      vec3 nebula = mix(uColA, uColB, wave);
-
-      float glow = exp(-dist * 2.5) * (0.24 + uEnergy * 0.22);
-      float outer = exp(-dist * 1.15) * 0.08;
-      vec3 col = vec3(0.012, 0.016, 0.03) + nebula * (glow + outer);
-
-      float vig = smoothstep(1.3, 0.25, dist);
-      col *= (0.45 + 0.55 * vig);
-      gl_FragColor = vec4(col, 1.0);
-    }
-    `
-  );
-
-  /* Pass 2: 24,000-Particle 3D GPU Morphing & Bokeh Shader */
-  const ptProg = createProgram(
-    `
-    attribute vec3 aPosA;
-    attribute vec3 aPosB;
-    attribute float aSeed;
-
-    uniform float uMorph;
-    uniform float uTime;
-    uniform float uEnergy;
-    uniform float uPixelRatio;
-    uniform float uCenterOffset;
-    uniform mat4 uMvp;
-
-    varying float vSeed;
-    varying float vDepth;
-    varying float vBurst;
-
-    void main() {
-      float m = uMorph * uMorph * (3.0 - 2.0 * uMorph);
-      vec3 pos = mix(aPosA, aPosB, m);
-
-      /* Dramatic 3D swirl burst mid-transition between scenes */
-      float burst = sin(m * 3.14159265);
-      float swirlAngle = burst * (1.8 + aSeed * 1.4);
-      float cs = cos(swirlAngle);
-      float sn = sin(swirlAngle);
-      vec2 rotXZ = vec2(pos.x * cs - pos.z * sn, pos.x * sn + pos.z * cs);
-      pos.x = rotXZ.x;
-      pos.z = rotXZ.y;
-      pos += normalize(pos + vec3(0.0001)) * burst * (0.25 + aSeed * 0.55);
-
-      /* Subtle living 3D drift & music reactivity */
-      float phase = aSeed * 6.28318 + uTime * 0.85;
-      pos.x += sin(phase + pos.y * 1.7) * (0.022 + uEnergy * 0.04);
-      pos.y += cos(phase * 0.9 + pos.z * 1.7) * (0.022 + uEnergy * 0.04);
-      pos.z += sin(phase * 1.1 + pos.x * 1.7) * 0.02;
-
-      vec4 clip = uMvp * vec4(pos, 1.0);
-      clip.x += uCenterOffset * clip.w;
-      gl_Position = clip;
-
-      float depth = max(1.2, clip.w);
-      vDepth = depth;
-      vSeed = aSeed;
-      vBurst = burst;
-
-      float baseSize = (10.5 + aSeed * 13.0 + uEnergy * 9.0) * uPixelRatio;
-      gl_PointSize = clamp(baseSize / depth, 1.2, 22.0);
-    }
-    `,
-    `
-    precision mediump float;
-    varying float vSeed;
-    varying float vDepth;
-    varying float vBurst;
-
-    uniform vec3 uColA;
-    uniform vec3 uColB;
-    uniform float uEnergy;
-
-    void main() {
-      vec2 uv = gl_PointCoord - vec2(0.5);
-      float d = length(uv);
-      if (d > 0.5) discard;
-
-      float core = smoothstep(0.5, 0.04, d);
-      float hotspot = smoothstep(0.22, 0.0, d);
-
-      vec3 col = mix(uColA, uColB, vSeed);
-      col = mix(col, vec3(1.0), hotspot * (0.65 + uEnergy * 0.35 + vBurst * 0.25));
-
-      float depthFade = clamp(1.45 - vDepth * 0.12, 0.28, 1.0);
-      float alpha = core * depthFade * (0.58 + uEnergy * 0.25);
-      gl_FragColor = vec4(col * alpha, alpha);
-    }
-    `
-  );
-
-  /* Upload background quad */
-  const quadBuf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-
-  /* Pre-upload all 8 3D sculptures to GPU VBOs once (zero per-frame uploads!) */
-  const shapeBuffers = scenes.map((sc) => {
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, generateShape(sc.shape, PARTICLE_COUNT), gl.STATIC_DRAW);
-    return buf;
-  });
-
-  const seeds = new Float32Array(PARTICLE_COUNT);
-  for (let i = 0; i < PARTICLE_COUNT; i++) {
-    seeds[i] = ((i * 2654435761) % 10000) / 10000;
-  }
-  const seedBuf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, seedBuf);
-  gl.bufferData(gl.ARRAY_BUFFER, seeds, gl.STATIC_DRAW);
-
-  /* Uniform & attribute locations */
-  const bgLoc = {
-    aQuad: gl.getAttribLocation(bgProg, 'aQuad'),
-    uTime: gl.getUniformLocation(bgProg, 'uTime'),
-    uColA: gl.getUniformLocation(bgProg, 'uColA'),
-    uColB: gl.getUniformLocation(bgProg, 'uColB'),
-    uEnergy: gl.getUniformLocation(bgProg, 'uEnergy'),
-    uCenterOffset: gl.getUniformLocation(bgProg, 'uCenterOffset')
-  };
-
-  const ptLoc = {
-    aPosA: gl.getAttribLocation(ptProg, 'aPosA'),
-    aPosB: gl.getAttribLocation(ptProg, 'aPosB'),
-    aSeed: gl.getAttribLocation(ptProg, 'aSeed'),
-    uMorph: gl.getUniformLocation(ptProg, 'uMorph'),
-    uTime: gl.getUniformLocation(ptProg, 'uTime'),
-    uEnergy: gl.getUniformLocation(ptProg, 'uEnergy'),
-    uPixelRatio: gl.getUniformLocation(ptProg, 'uPixelRatio'),
-    uCenterOffset: gl.getUniformLocation(ptProg, 'uCenterOffset'),
-    uMvp: gl.getUniformLocation(ptProg, 'uMvp'),
-    uColA: gl.getUniformLocation(ptProg, 'uColA'),
-    uColB: gl.getUniformLocation(ptProg, 'uColB')
-  };
 
   /* Minimal 4x4 perspective & camera matrix math */
   const mat4Mul = (a, b) => {
@@ -886,7 +910,11 @@
     glH = window.innerHeight;
     glCanvas.width = Math.floor(glW * glDpr);
     glCanvas.height = Math.floor(glH * glDpr);
-    gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+    if (glReady && gl) {
+      gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+    } else if (fallbackCtx) {
+      fallbackCtx.setTransform(glDpr, 0, 0, glDpr, 0, 0);
+    }
   };
   resizeGL();
   window.addEventListener('resize', resizeGL, { passive: true });
@@ -1131,56 +1159,90 @@
     const view = makeCamera(dist, yaw, pitch);
     const mvp = mat4Mul(proj, view);
 
-    /* Pass 1: Volumetric Nebula Background */
-    gl.disable(gl.BLEND);
-    gl.useProgram(bgProg);
-    if (ptLoc.aPosA !== bgLoc.aQuad && ptLoc.aPosA >= 0) gl.disableVertexAttribArray(ptLoc.aPosA);
-    if (ptLoc.aPosB !== bgLoc.aQuad && ptLoc.aPosB >= 0) gl.disableVertexAttribArray(ptLoc.aPosB);
-    if (ptLoc.aSeed !== bgLoc.aQuad && ptLoc.aSeed >= 0) gl.disableVertexAttribArray(ptLoc.aSeed);
-    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
-    gl.enableVertexAttribArray(bgLoc.aQuad);
-    gl.vertexAttribPointer(bgLoc.aQuad, 2, gl.FLOAT, false, 0, 0);
-    gl.uniform1f(bgLoc.uTime, t);
-    gl.uniform3fv(bgLoc.uColA, colA);
-    gl.uniform3fv(bgLoc.uColB, colB);
-    gl.uniform1f(bgLoc.uEnergy, audioEnergy);
-    gl.uniform1f(bgLoc.uCenterOffset, centerShift);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    if (glReady && gl) {
+      /* Pass 1: Volumetric Nebula Background */
+      gl.disable(gl.BLEND);
+      gl.useProgram(bgProg);
+      if (ptLoc.aPosA !== bgLoc.aQuad && ptLoc.aPosA >= 0) gl.disableVertexAttribArray(ptLoc.aPosA);
+      if (ptLoc.aPosB !== bgLoc.aQuad && ptLoc.aPosB >= 0) gl.disableVertexAttribArray(ptLoc.aPosB);
+      if (ptLoc.aSeed !== bgLoc.aQuad && ptLoc.aSeed >= 0) gl.disableVertexAttribArray(ptLoc.aSeed);
+      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+      gl.enableVertexAttribArray(bgLoc.aQuad);
+      gl.vertexAttribPointer(bgLoc.aQuad, 2, gl.FLOAT, false, 0, 0);
+      gl.uniform1f(bgLoc.uTime, t);
+      gl.uniform3fv(bgLoc.uColA, colA);
+      gl.uniform3fv(bgLoc.uColB, colB);
+      gl.uniform1f(bgLoc.uEnergy, audioEnergy);
+      gl.uniform1f(bgLoc.uCenterOffset, centerShift);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
-    /* Pass 2: 24,000 GPU Morphing 3D Particles */
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-    gl.useProgram(ptProg);
+      /* Pass 2: 24,000 GPU Morphing 3D Particles */
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+      gl.useProgram(ptProg);
 
-    gl.bindBuffer(gl.ARRAY_BUFFER, shapeBuffers[idxA]);
-    gl.enableVertexAttribArray(ptLoc.aPosA);
-    gl.vertexAttribPointer(ptLoc.aPosA, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, shapeBuffers[idxA]);
+      gl.enableVertexAttribArray(ptLoc.aPosA);
+      gl.vertexAttribPointer(ptLoc.aPosA, 3, gl.FLOAT, false, 0, 0);
 
-    gl.bindBuffer(gl.ARRAY_BUFFER, shapeBuffers[idxB]);
-    gl.enableVertexAttribArray(ptLoc.aPosB);
-    gl.vertexAttribPointer(ptLoc.aPosB, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, shapeBuffers[idxB]);
+      gl.enableVertexAttribArray(ptLoc.aPosB);
+      gl.vertexAttribPointer(ptLoc.aPosB, 3, gl.FLOAT, false, 0, 0);
 
-    gl.bindBuffer(gl.ARRAY_BUFFER, seedBuf);
-    gl.enableVertexAttribArray(ptLoc.aSeed);
-    gl.vertexAttribPointer(ptLoc.aSeed, 1, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, seedBuf);
+      gl.enableVertexAttribArray(ptLoc.aSeed);
+      gl.vertexAttribPointer(ptLoc.aSeed, 1, gl.FLOAT, false, 0, 0);
 
-    gl.uniform1f(ptLoc.uMorph, morph);
-    gl.uniform1f(ptLoc.uTime, t);
-    gl.uniform1f(ptLoc.uEnergy, audioEnergy);
-    gl.uniform1f(ptLoc.uPixelRatio, glDpr);
-    gl.uniform1f(ptLoc.uCenterOffset, centerShift);
-    gl.uniformMatrix4fv(ptLoc.uMvp, false, mvp);
-    gl.uniform3fv(ptLoc.uColA, colA);
-    gl.uniform3fv(ptLoc.uColB, colB);
+      gl.uniform1f(ptLoc.uMorph, morph);
+      gl.uniform1f(ptLoc.uTime, t);
+      gl.uniform1f(ptLoc.uEnergy, audioEnergy);
+      gl.uniform1f(ptLoc.uPixelRatio, glDpr);
+      gl.uniform1f(ptLoc.uCenterOffset, centerShift);
+      gl.uniformMatrix4fv(ptLoc.uMvp, false, mvp);
+      gl.uniform3fv(ptLoc.uColA, colA);
+      gl.uniform3fv(ptLoc.uColB, colB);
 
-    gl.drawArrays(gl.POINTS, 0, PARTICLE_COUNT);
+      gl.drawArrays(gl.POINTS, 0, PARTICLE_COUNT);
+    } else if (fallbackCtx && fallbackShapes) {
+      /* Canvas 2D software 3D projection fallback */
+      fallbackCtx.fillStyle = '#04060d';
+      fallbackCtx.fillRect(0, 0, glW, glH);
+      const arrA = fallbackShapes[idxA];
+      const arrB = fallbackShapes[idxB];
+      const m = morph * morph * (3 - 2 * morph);
+      const count = arrA.length / 3;
+      const sxCenter = glW * (0.5 + centerShift * 0.5);
+      const syCenter = glH * 0.5;
+      const scale = Math.min(glW, glH) * 0.72;
+      const cy = Math.cos(yaw);
+      const sy = Math.sin(yaw);
+      const cp = Math.cos(pitch);
+      const sp = Math.sin(pitch);
+
+      for (let i = 0; i < count; i++) {
+        const k = i * 3;
+        const px = arrA[k] + (arrB[k] - arrA[k]) * m;
+        const py = arrA[k + 1] + (arrB[k + 1] - arrA[k + 1]) * m;
+        const pz = arrA[k + 2] + (arrB[k + 2] - arrA[k + 2]) * m;
+        const rx = px * cy - pz * sy;
+        const rz1 = px * sy + pz * cy;
+        const ry = py * cp - rz1 * sp;
+        const rz = py * sp + rz1 * cp + dist;
+        if (rz <= 0.3) continue;
+        const inv = scale / rz;
+        fallbackCtx.fillStyle = i % 2 === 0 ? 'rgba(125,211,252,0.75)' : 'rgba(196,181,253,0.7)';
+        fallbackCtx.fillRect(sxCenter + rx * inv, syCenter - ry * inv, 2, 2);
+      }
+    }
 
     /* Live FPS telemetry */
     frames += 1;
     if (now - lastFpsTime >= 750) {
       const fps = Math.round((frames * 1000) / (now - lastFpsTime));
       if (perfTelemetry) {
-        perfTelemetry.textContent = `WebGL GPU · ${PARTICLE_COUNT.toLocaleString()} PTS · ${fps} FPS`;
+        perfTelemetry.textContent = glReady
+          ? `WebGL GPU · ${PARTICLE_COUNT.toLocaleString()} PTS · ${fps} FPS`
+          : `Canvas 3D · 2,600 PTS · ${fps} FPS`;
       }
       frames = 0;
       lastFpsTime = now;
