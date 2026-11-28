@@ -1,34 +1,29 @@
 import { create } from 'zustand';
-import { CHAPTERS_60, SlideData } from '../data/data60';
+import { CHAPTERS_60 } from '../data/data60';
 
-interface SlideState {
+interface SlideStore {
   currentIndex: number;
-  freeOrbit: boolean;
   drawerOpen: boolean;
-  // Interactive slide parameters
-  paperFolds: number;      // s02: 0..42
-  temperature: number;     // s11: 0..2.0
-  forkBalance: number;     // s46: -1 (Unaligned) .. +1 (Aligned)
+  paperFolds: number;
+  temperature: number;
+  forkSplit: number; // 0..1 for s46 reality tear
 
   next: () => void;
   prev: () => void;
-  goTo: (index: number) => void;
+  goTo: (idx: number) => void;
   goToAct: (act: number) => void;
-  toggleFreeOrbit: () => void;
-  setDrawerOpen: (open: boolean) => void;
+  setDrawerOpen: (v: boolean) => void;
   setPaperFolds: (v: number) => void;
   setTemperature: (v: number) => void;
-  setForkBalance: (v: number) => void;
-  currentSlide: () => SlideData;
+  setForkSplit: (v: number) => void;
 }
 
-export const useSlideStore = create<SlideState>((set, get) => ({
+export const useSlideStore = create<SlideStore>((set) => ({
   currentIndex: 0,
-  freeOrbit: false,
   drawerOpen: false,
-  paperFolds: 14,
+  paperFolds: 18,
   temperature: 0.7,
-  forkBalance: 0.15,
+  forkSplit: 0.5,
 
   next: () =>
     set((s) => ({
@@ -38,19 +33,17 @@ export const useSlideStore = create<SlideState>((set, get) => ({
     set((s) => ({
       currentIndex: Math.max(0, s.currentIndex - 1),
     })),
-  goTo: (index) =>
+  goTo: (idx) =>
     set({
-      currentIndex: Math.max(0, Math.min(CHAPTERS_60.length - 1, index)),
+      currentIndex: Math.max(0, Math.min(CHAPTERS_60.length - 1, idx)),
       drawerOpen: false,
     }),
   goToAct: (act) => {
     const idx = CHAPTERS_60.findIndex((c) => c.act === act);
     if (idx !== -1) set({ currentIndex: idx });
   },
-  toggleFreeOrbit: () => set((s) => ({ freeOrbit: !s.freeOrbit })),
-  setDrawerOpen: (open) => set({ drawerOpen: open }),
+  setDrawerOpen: (drawerOpen) => set({ drawerOpen }),
   setPaperFolds: (paperFolds) => set({ paperFolds }),
   setTemperature: (temperature) => set({ temperature }),
-  setForkBalance: (forkBalance) => set({ forkBalance }),
-  currentSlide: () => CHAPTERS_60[get().currentIndex],
+  setForkSplit: (forkSplit) => set({ forkSplit }),
 }));

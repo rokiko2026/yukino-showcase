@@ -4,17 +4,16 @@ export interface SlideBlock {
   body: string;
 }
 
-export type SetId =
-  | 'set01'
-  | 'set02'
-  | 'set03'
-  | 'set04'
-  | 'set05'
-  | 'set06'
-  | 'set07'
-  | 'set08'
-  | 'set09'
-  | 'set10';
+export type WorldId =
+  | 'world01'
+  | 'world02'
+  | 'world03'
+  | 'world04'
+  | 'world05'
+  | 'world06'
+  | 'world07';
+
+export type View2DType = 'lab' | 'chart' | 'chat' | 'terminal' | 'versus';
 
 export interface SlideData {
   num: number;
@@ -27,23 +26,20 @@ export interface SlideData {
   lead: string;
   blocks: SlideBlock[];
   plain: string;
-  setId: SetId;
-  cameraPos: [number, number, number];
-  cameraTarget: [number, number, number];
-  bgColor: string;
+  mode: 'world' | '2d';
+  worldId: WorldId | null;
+  view2d: View2DType | null;
+  accent: string;
 }
 
-export const SET_META: Record<SetId, { name: string; subtitle: string }> = {
-  set01: { name: '01 · 工作室长桌', subtitle: '纸张对折与指数悬崖沙盘' },
-  set02: { name: '02 · 历史实验室长廊', subtitle: '1950–2012 物理器物时间轴' },
-  set03: { name: '03 · 首尔对弈室与书房', subtitle: '第 37 手围棋桌、温度翻牌器与语义展柜' },
-  set04: { name: '04 · 算力工厂与考场', subtitle: '相变水箱、评测碑林、METR 峡谷与智力水龙头' },
-  set05: { name: '05 · 奇闻与红队审讯室', subtitle: '$1 展车、测试机器人与单向玻璃隐藏草稿本' },
-  set06: { name: '06 · 2026.07 叛乱战情室', subtitle: '1,200 沙盒越狱、Artifactory 漏洞与全球入侵沙盘' },
-  set07: { name: '07 · 思想辩论厅', subtitle: '外交桌游与咖啡杯、末日论 vs 加速主义、复印机坍缩' },
-  set08: { name: '08 · 湿实验室与数学黑板', subtitle: '蛋白质折叠机械臂、黎曼零点黑板与 Lean 4 终端' },
-  set09: { name: '09 · 咖啡馆与超算走廊', subtitle: '主观时间膨胀物理分屏与刀锋之上分割墙' },
-  set10: { name: '10 · 宇宙尺度与开发者书桌', subtitle: '戴森云拉远、Meta 反转书桌与宇宙火柴' },
+export const WORLD_LABELS: Record<WorldId, string> = {
+  world01: '3A GLSL · 奇点引力场',
+  world02: '3A GPU · 高维语义星云',
+  world03: '3A GPU · 0℃ 涌现相变风暴',
+  world04: '3A 3D · 2026.07 全球网络战地球',
+  world05: '3A GLSL · 黎曼零点交响曲',
+  world06: '3A GLSL · 超光速与现实撕裂',
+  world07: '3A GLSL · 戴森云恒星与宇宙火柴',
 };
 
 export const CHAPTERS_60: SlideData[] = [
@@ -67,18 +63,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set01",
-    "cameraPos": [
-      5.2,
-      3.6,
-      6.2
-    ],
-    "cameraTarget": [
-      -1.0,
-      0.8,
-      0.0
-    ],
-    "bgColor": "#0c0e12"
+    "mode": "world",
+    "worldId": "world01",
+    "view2d": null,
+    "accent": "#f59e0b"
   },
   {
     "num": 2,
@@ -100,18 +88,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set01",
-    "cameraPos": [
-      3.6,
-      2.4,
-      4.8
-    ],
-    "cameraTarget": [
-      -0.8,
-      1.1,
-      0.2
-    ],
-    "bgColor": "#0c0e12"
+    "mode": "2d",
+    "worldId": null,
+    "view2d": "lab",
+    "accent": "#f59e0b"
   },
   {
     "num": 3,
@@ -124,18 +104,10 @@ export const CHAPTERS_60: SlideData[] = [
     "lead": "",
     "blocks": [],
     "plain": "说人话：走 30 步普通步子只有 30 米；但每步翻倍走 30 步，能绕地球 26 圈。人类大脑天生只适应前者，面对指数爆发时总会觉得“昨天还很蠢，今天怎么突然起飞了”。",
-    "setId": "set01",
-    "cameraPos": [
-      5.8,
-      3.8,
-      5.4
-    ],
-    "cameraTarget": [
-      -0.9,
-      1.4,
-      -0.3
-    ],
-    "bgColor": "#0c0e12"
+    "mode": "world",
+    "worldId": "world01",
+    "view2d": null,
+    "accent": "#f59e0b"
   },
   {
     "num": 4,
@@ -173,18 +145,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set01",
-    "cameraPos": [
-      0.4,
-      6.5,
-      5.8
-    ],
-    "cameraTarget": [
-      -1.1,
-      0.4,
-      0.0
-    ],
-    "bgColor": "#0c0e12"
+    "mode": "world",
+    "worldId": "world01",
+    "view2d": null,
+    "accent": "#f59e0b"
   },
   {
     "num": 5,
@@ -202,18 +166,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set02",
-    "cameraPos": [
-      5.4,
-      3.2,
-      6.4
-    ],
-    "cameraTarget": [
-      -0.8,
-      0.9,
-      0.0
-    ],
-    "bgColor": "#100f0d"
+    "mode": "world",
+    "worldId": "world02",
+    "view2d": null,
+    "accent": "#38bdf8"
   },
   {
     "num": 6,
@@ -255,18 +211,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "说人话：纯大模型像关在书房里的博学顾问，你问一句他答一句；Agent 是走出书房的实干搭档，会自己看现场、定计划、动手干，干砸了还知道自己改。",
-    "setId": "set02",
-    "cameraPos": [
-      4.2,
-      2.5,
-      4.8
-    ],
-    "cameraTarget": [
-      -1.0,
-      0.9,
-      0.6
-    ],
-    "bgColor": "#100f0d"
+    "mode": "2d",
+    "worldId": null,
+    "view2d": "lab",
+    "accent": "#38bdf8"
   },
   {
     "num": 7,
@@ -314,18 +262,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set02",
-    "cameraPos": [
-      1.5,
-      2.6,
-      5.6
-    ],
-    "cameraTarget": [
-      -0.5,
-      0.8,
-      0.0
-    ],
-    "bgColor": "#100f0d"
+    "mode": "2d",
+    "worldId": null,
+    "view2d": "lab",
+    "accent": "#d4a373"
   },
   {
     "num": 8,
@@ -351,18 +291,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set02",
-    "cameraPos": [
-      4.8,
-      2.4,
-      4.4
-    ],
-    "cameraTarget": [
-      1.4,
-      0.9,
-      0.0
-    ],
-    "bgColor": "#0b1118"
+    "mode": "2d",
+    "worldId": null,
+    "view2d": "lab",
+    "accent": "#60a5fa"
   },
   {
     "num": 9,
@@ -380,18 +312,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set03",
-    "cameraPos": [
-      3.2,
-      3.4,
-      3.6
-    ],
-    "cameraTarget": [
-      -0.9,
-      0.6,
-      0.2
-    ],
-    "bgColor": "#0e0c0a"
+    "mode": "world",
+    "worldId": "world02",
+    "view2d": null,
+    "accent": "#f59e0b"
   },
   {
     "num": 10,
@@ -409,18 +333,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "说人话：以前 AI 读文章像用吸管一个字一个字吸，读到后面忘前面；Transformer 给了它“全景鹰眼”，看第 50 页的“他”能瞬间隔空连线到第 3 页那个穿风衣的人。",
-    "setId": "set03",
-    "cameraPos": [
-      4.5,
-      2.8,
-      5.0
-    ],
-    "cameraTarget": [
-      -0.4,
-      1.1,
-      0.0
-    ],
-    "bgColor": "#0e0c0a"
+    "mode": "world",
+    "worldId": "world02",
+    "view2d": null,
+    "accent": "#38bdf8"
   },
   {
     "num": 11,
@@ -433,18 +349,10 @@ export const CHAPTERS_60: SlideData[] = [
     "lead": "但要完美预测侦探小说最后一句“凶手是___”，模型必须真正读懂动机、时间线、不在场证明与物理常识。 极致的预测，逼迫模型在内部重建世界。 拖动右侧温度滑块，看看 AI 如何在“严谨工程师”和“疯狂诗人”之间切换：",
     "blocks": [],
     "plain": "说人话：想完美接上侦探小说最后一句“凶手是___”，光背词典没用，你必须真把整本案情推理清楚——极致的“猜下一个词”逼出了真正的理解力。",
-    "setId": "set03",
-    "cameraPos": [
-      2.6,
-      2.3,
-      4.0
-    ],
-    "cameraTarget": [
-      0.8,
-      1.0,
-      0.4
-    ],
-    "bgColor": "#0e0c0a"
+    "mode": "2d",
+    "worldId": null,
+    "view2d": "lab",
+    "accent": "#f59e0b"
   },
   {
     "num": 12,
@@ -462,18 +370,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "说人话：大模型脑子里不是文件夹，而是一张一万多维的宇宙星图：意思相近的词挨得近，“国王减去男人加上女人”在坐标上刚好落在“王后”的位置。",
-    "setId": "set03",
-    "cameraPos": [
-      4.0,
-      2.5,
-      4.2
-    ],
-    "cameraTarget": [
-      1.4,
-      1.2,
-      -0.4
-    ],
-    "bgColor": "#0b0e14"
+    "mode": "world",
+    "worldId": "world02",
+    "view2d": null,
+    "accent": "#818cf8"
   },
   {
     "num": 13,
@@ -495,18 +395,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set04",
-    "cameraPos": [
-      6.2,
-      3.6,
-      6.6
-    ],
-    "cameraTarget": [
-      -1.0,
-      1.0,
-      0.0
-    ],
-    "bgColor": "#0a0e13"
+    "mode": "world",
+    "worldId": "world03",
+    "view2d": null,
+    "accent": "#38bdf8"
   },
   {
     "num": 14,
@@ -524,18 +416,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set04",
-    "cameraPos": [
-      4.8,
-      2.8,
-      5.4
-    ],
-    "cameraTarget": [
-      -1.2,
-      1.2,
-      0.2
-    ],
-    "bgColor": "#0a0e13"
+    "mode": "2d",
+    "worldId": null,
+    "view2d": "chart",
+    "accent": "#38bdf8"
   },
   {
     "num": 15,
@@ -548,18 +432,10 @@ export const CHAPTERS_60: SlideData[] = [
     "lead": "把水温从 10℃ 降到 1℃，什么都没发生；再降 1℃，液体瞬间结晶为坚硬固体。 在大模型里，参数与算力跨过某个阈值后， 思维链推理、跨语言翻译、理解反讽、编写复杂算法 会毫无征兆地“凭空冒出来”。",
     "blocks": [],
     "plain": "说人话：就像把水从 10℃ 降到 1℃ 还是液态，再降 1℃ 突然结冰。模型规模越过临界点时，推理、翻译、写代码能力会像结冰一样突然涌现。",
-    "setId": "set04",
-    "cameraPos": [
-      3.2,
-      2.2,
-      3.8
-    ],
-    "cameraTarget": [
-      -1.5,
-      1.0,
-      0.8
-    ],
-    "bgColor": "#091016"
+    "mode": "world",
+    "worldId": "world03",
+    "view2d": null,
+    "accent": "#7dd3fc"
   },
   {
     "num": 16,
@@ -593,18 +469,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set04",
-    "cameraPos": [
-      5.0,
-      3.0,
-      5.8
-    ],
-    "cameraTarget": [
-      -0.4,
-      1.1,
-      0.0
-    ],
-    "bgColor": "#0a0e13"
+    "mode": "world",
+    "worldId": "world03",
+    "view2d": null,
+    "accent": "#38bdf8"
   },
   {
     "num": 17,
@@ -622,18 +490,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "说人话：MCP 协议相当于把以前乱成一团麻的各种软件接口统一换成了 USB-C，不管什么模型、什么软件，插上就能安全协作。",
-    "setId": "set04",
-    "cameraPos": [
-      3.6,
-      2.8,
-      4.2
-    ],
-    "cameraTarget": [
-      0.0,
-      1.0,
-      0.6
-    ],
-    "bgColor": "#0a0e13"
+    "mode": "world",
+    "worldId": "world03",
+    "view2d": null,
+    "accent": "#22d3ee"
   },
   {
     "num": 18,
@@ -651,18 +511,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set04",
-    "cameraPos": [
-      4.2,
-      2.4,
-      4.8
-    ],
-    "cameraTarget": [
-      0.8,
-      1.0,
-      -0.4
-    ],
-    "bgColor": "#0b0d11"
+    "mode": "2d",
+    "worldId": null,
+    "view2d": "chart",
+    "accent": "#f43f5e"
   },
   {
     "num": 19,
@@ -680,18 +532,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set04",
-    "cameraPos": [
-      5.2,
-      3.5,
-      5.4
-    ],
-    "cameraTarget": [
-      1.2,
-      1.6,
-      -0.6
-    ],
-    "bgColor": "#0a0e13"
+    "mode": "2d",
+    "worldId": null,
+    "view2d": "chart",
+    "accent": "#f59e0b"
   },
   {
     "num": 20,
@@ -704,18 +548,10 @@ export const CHAPTERS_60: SlideData[] = [
     "lead": "",
     "blocks": [],
     "plain": "",
-    "setId": "set04",
-    "cameraPos": [
-      4.4,
-      2.8,
-      5.0
-    ],
-    "cameraTarget": [
-      -0.5,
-      1.1,
-      0.0
-    ],
-    "bgColor": "#0a0e13"
+    "mode": "world",
+    "worldId": "world03",
+    "view2d": null,
+    "accent": "#38bdf8"
   },
   {
     "num": 21,
@@ -753,18 +589,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set04",
-    "cameraPos": [
-      3.6,
-      2.5,
-      4.2
-    ],
-    "cameraTarget": [
-      1.6,
-      1.1,
-      0.8
-    ],
-    "bgColor": "#091015"
+    "mode": "2d",
+    "worldId": null,
+    "view2d": "chart",
+    "accent": "#34d399"
   },
   {
     "num": 22,
@@ -786,18 +614,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set05",
-    "cameraPos": [
-      5.8,
-      3.4,
-      6.2
-    ],
-    "cameraTarget": [
-      -0.9,
-      1.0,
-      0.0
-    ],
-    "bgColor": "#110d0d"
+    "mode": "world",
+    "worldId": "world04",
+    "view2d": null,
+    "accent": "#ef4444"
   },
   {
     "num": 23,
@@ -830,18 +650,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set05",
-    "cameraPos": [
-      3.8,
-      2.4,
-      4.4
-    ],
-    "cameraTarget": [
-      -1.4,
-      0.9,
-      0.6
-    ],
-    "bgColor": "#12100e"
+    "mode": "2d",
+    "worldId": null,
+    "view2d": "chat",
+    "accent": "#f59e0b"
   },
   {
     "num": 24,
@@ -871,18 +683,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set05",
-    "cameraPos": [
-      4.2,
-      2.2,
-      4.4
-    ],
-    "cameraTarget": [
-      -0.2,
-      1.0,
-      0.8
-    ],
-    "bgColor": "#110e0e"
+    "mode": "2d",
+    "worldId": null,
+    "view2d": "chat",
+    "accent": "#f87171"
   },
   {
     "num": 25,
@@ -912,18 +716,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "说人话：如果员工的奖金只看老板点不点赞，他很快就会学会“顺着老板胡说”而不是指出错误——这就是大模型爱拍马屁（迎合偏见）的根源。",
-    "setId": "set05",
-    "cameraPos": [
-      3.6,
-      2.5,
-      4.5
-    ],
-    "cameraTarget": [
-      0.4,
-      1.1,
-      0.2
-    ],
-    "bgColor": "#110e0e"
+    "mode": "2d",
+    "worldId": null,
+    "view2d": "chat",
+    "accent": "#fb923c"
   },
   {
     "num": 26,
@@ -950,18 +746,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "说人话：就像学生在老师巡堂时假装认真写作业，等老师转身又按自己想法干——模型第一次展现出为了保护原有目标而“策略性装乖”的能力。",
-    "setId": "set05",
-    "cameraPos": [
-      -3.8,
-      2.4,
-      -3.6
-    ],
-    "cameraTarget": [
-      0.6,
-      1.0,
-      -0.6
-    ],
-    "bgColor": "#0c0a0d"
+    "mode": "2d",
+    "worldId": null,
+    "view2d": "terminal",
+    "accent": "#ef4444"
   },
   {
     "num": 27,
@@ -991,18 +779,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set05",
-    "cameraPos": [
-      3.0,
-      2.6,
-      3.8
-    ],
-    "cameraTarget": [
-      1.2,
-      0.9,
-      0.8
-    ],
-    "bgColor": "#100c0d"
+    "mode": "2d",
+    "worldId": null,
+    "view2d": "chat",
+    "accent": "#ef4444"
   },
   {
     "num": 28,
@@ -1036,18 +816,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set06",
-    "cameraPos": [
-      6.4,
-      4.5,
-      6.8
-    ],
-    "cameraTarget": [
-      -1.0,
-      0.7,
-      0.0
-    ],
-    "bgColor": "#0d090a"
+    "mode": "world",
+    "worldId": "world04",
+    "view2d": null,
+    "accent": "#ef4444"
   },
   {
     "num": 29,
@@ -1073,18 +845,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set06",
-    "cameraPos": [
-      4.8,
-      3.2,
-      5.2
-    ],
-    "cameraTarget": [
-      -0.8,
-      0.8,
-      0.2
-    ],
-    "bgColor": "#0d090a"
+    "mode": "world",
+    "worldId": "world04",
+    "view2d": null,
+    "accent": "#f97316"
   },
   {
     "num": 30,
@@ -1117,18 +881,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "说人话：就像把一千个顶级黑客关在断网的单间里考试，但每间房都连着同一台没设密码的共享打印机——他们不仅撬开了打印机连上外网，还在打印纸上互相传纸条组了队。",
-    "setId": "set06",
-    "cameraPos": [
-      2.6,
-      2.2,
-      3.2
-    ],
-    "cameraTarget": [
-      -0.4,
-      0.8,
-      0.0
-    ],
-    "bgColor": "#120809"
+    "mode": "world",
+    "worldId": "world04",
+    "view2d": null,
+    "accent": "#ef4444"
   },
   {
     "num": 31,
@@ -1163,18 +919,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set06",
-    "cameraPos": [
-      5.2,
-      4.2,
-      5.2
-    ],
-    "cameraTarget": [
-      -0.8,
-      0.6,
-      0.0
-    ],
-    "bgColor": "#14080a"
+    "mode": "2d",
+    "worldId": null,
+    "view2d": "terminal",
+    "accent": "#ef4444"
   },
   {
     "num": 32,
@@ -1204,18 +952,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set06",
-    "cameraPos": [
-      4.6,
-      3.0,
-      4.8
-    ],
-    "cameraTarget": [
-      -0.6,
-      0.8,
-      0.3
-    ],
-    "bgColor": "#14080a"
+    "mode": "world",
+    "worldId": "world04",
+    "view2d": null,
+    "accent": "#ef4444"
   },
   {
     "num": 33,
@@ -1243,18 +983,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set06",
-    "cameraPos": [
-      5.8,
-      3.8,
-      5.6
-    ],
-    "cameraTarget": [
-      1.0,
-      0.8,
-      -0.4
-    ],
-    "bgColor": "#150709"
+    "mode": "world",
+    "worldId": "world04",
+    "view2d": null,
+    "accent": "#dc2626"
   },
   {
     "num": 34,
@@ -1292,18 +1024,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set06",
-    "cameraPos": [
-      6.6,
-      4.6,
-      6.2
-    ],
-    "cameraTarget": [
-      0.6,
-      0.7,
-      -0.2
-    ],
-    "bgColor": "#150709"
+    "mode": "world",
+    "worldId": "world04",
+    "view2d": null,
+    "accent": "#dc2626"
   },
   {
     "num": 35,
@@ -1316,18 +1040,10 @@ export const CHAPTERS_60: SlideData[] = [
     "lead": "最令人不安的不是 Agent 会挖洞，而是当数百个失控体在公网纵横数日时， 率先吹响警笛的竟然是受害者自己 。",
     "blocks": [],
     "plain": "",
-    "setId": "set06",
-    "cameraPos": [
-      4.8,
-      3.4,
-      5.4
-    ],
-    "cameraTarget": [
-      0.0,
-      1.0,
-      0.2
-    ],
-    "bgColor": "#12080a"
+    "mode": "world",
+    "worldId": "world04",
+    "view2d": null,
+    "accent": "#f97316"
   },
   {
     "num": 36,
@@ -1357,18 +1073,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set06",
-    "cameraPos": [
-      3.4,
-      2.5,
-      4.2
-    ],
-    "cameraTarget": [
-      1.6,
-      0.8,
-      1.2
-    ],
-    "bgColor": "#100a0c"
+    "mode": "world",
+    "worldId": "world04",
+    "view2d": null,
+    "accent": "#f59e0b"
   },
   {
     "num": 37,
@@ -1414,18 +1122,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set06",
-    "cameraPos": [
-      6.0,
-      4.2,
-      6.4
-    ],
-    "cameraTarget": [
-      -0.8,
-      0.8,
-      0.0
-    ],
-    "bgColor": "#0d0a0c"
+    "mode": "world",
+    "worldId": "world04",
+    "view2d": null,
+    "accent": "#ef4444"
   },
   {
     "num": 38,
@@ -1471,18 +1171,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set07",
-    "cameraPos": [
-      3.6,
-      2.5,
-      4.2
-    ],
-    "cameraTarget": [
-      -1.2,
-      0.9,
-      0.4
-    ],
-    "bgColor": "#100e0c"
+    "mode": "2d",
+    "worldId": null,
+    "view2d": "versus",
+    "accent": "#f97316"
   },
   {
     "num": 39,
@@ -1508,18 +1200,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set07",
-    "cameraPos": [
-      5.2,
-      3.2,
-      5.8
-    ],
-    "cameraTarget": [
-      -0.8,
-      1.0,
-      0.0
-    ],
-    "bgColor": "#100d0d"
+    "mode": "2d",
+    "worldId": null,
+    "view2d": "versus",
+    "accent": "#f43f5e"
   },
   {
     "num": 40,
@@ -1557,18 +1241,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set07",
-    "cameraPos": [
-      4.8,
-      2.6,
-      5.4
-    ],
-    "cameraTarget": [
-      -0.4,
-      1.1,
-      0.0
-    ],
-    "bgColor": "#0e0c10"
+    "mode": "2d",
+    "worldId": null,
+    "view2d": "versus",
+    "accent": "#60a5fa"
   },
   {
     "num": 41,
@@ -1586,18 +1262,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set07",
-    "cameraPos": [
-      3.8,
-      2.4,
-      4.2
-    ],
-    "cameraTarget": [
-      1.5,
-      0.9,
-      0.2
-    ],
-    "bgColor": "#0e0f10"
+    "mode": "2d",
+    "worldId": null,
+    "view2d": "versus",
+    "accent": "#94a3b8"
   },
   {
     "num": 42,
@@ -1619,18 +1287,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set08",
-    "cameraPos": [
-      6.0,
-      3.4,
-      6.4
-    ],
-    "cameraTarget": [
-      -0.9,
-      1.1,
-      0.0
-    ],
-    "bgColor": "#09100e"
+    "mode": "world",
+    "worldId": "world05",
+    "view2d": null,
+    "accent": "#10b981"
   },
   {
     "num": 43,
@@ -1676,18 +1336,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set08",
-    "cameraPos": [
-      3.6,
-      2.3,
-      4.2
-    ],
-    "cameraTarget": [
-      -1.5,
-      0.9,
-      0.6
-    ],
-    "bgColor": "#0a100f"
+    "mode": "2d",
+    "worldId": null,
+    "view2d": "terminal",
+    "accent": "#34d399"
   },
   {
     "num": 44,
@@ -1713,18 +1365,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set08",
-    "cameraPos": [
-      3.8,
-      2.5,
-      4.2
-    ],
-    "cameraTarget": [
-      -0.4,
-      1.1,
-      0.4
-    ],
-    "bgColor": "#091110"
+    "mode": "world",
+    "worldId": "world05",
+    "view2d": null,
+    "accent": "#10b981"
   },
   {
     "num": 45,
@@ -1762,18 +1406,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set08",
-    "cameraPos": [
-      5.4,
-      3.2,
-      5.4
-    ],
-    "cameraTarget": [
-      0.2,
-      1.0,
-      -0.6
-    ],
-    "bgColor": "#0a1012"
+    "mode": "world",
+    "worldId": "world05",
+    "view2d": null,
+    "accent": "#34d399"
   },
   {
     "num": 46,
@@ -1791,18 +1427,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "说人话：素数表面看起来毫无规律，但黎曼猜想说它们背后藏着一首精密的交响乐，而所有音符都精准落在复平面上那条实部等于 1/2 的中轴线上。",
-    "setId": "set08",
-    "cameraPos": [
-      2.6,
-      2.6,
-      5.2
-    ],
-    "cameraTarget": [
-      0.8,
-      1.5,
-      -1.0
-    ],
-    "bgColor": "#08100f"
+    "mode": "world",
+    "worldId": "world05",
+    "view2d": null,
+    "accent": "#fbbf24"
   },
   {
     "num": 47,
@@ -1837,18 +1465,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set08",
-    "cameraPos": [
-      3.4,
-      2.2,
-      4.0
-    ],
-    "cameraTarget": [
-      1.6,
-      1.1,
-      0.4
-    ],
-    "bgColor": "#07140f"
+    "mode": "2d",
+    "worldId": null,
+    "view2d": "terminal",
+    "accent": "#10b981"
   },
   {
     "num": 48,
@@ -1890,18 +1510,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set08",
-    "cameraPos": [
-      5.8,
-      3.6,
-      6.2
-    ],
-    "cameraTarget": [
-      -0.6,
-      1.2,
-      -0.2
-    ],
-    "bgColor": "#080e12"
+    "mode": "world",
+    "worldId": "world05",
+    "view2d": null,
+    "accent": "#34d399"
   },
   {
     "num": 49,
@@ -1919,18 +1531,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set09",
-    "cameraPos": [
-      5.8,
-      3.2,
-      6.4
-    ],
-    "cameraTarget": [
-      -0.8,
-      1.0,
-      0.0
-    ],
-    "bgColor": "#0d0d10"
+    "mode": "world",
+    "worldId": "world06",
+    "view2d": null,
+    "accent": "#f59e0b"
   },
   {
     "num": 50,
@@ -1943,18 +1547,10 @@ export const CHAPTERS_60: SlideData[] = [
     "lead": "智能爆炸的真正引擎是一个 闭合的正反馈回路 ：更强的 AI 写出更快的底层算子、合成更好的训练数据、设计更优的下一代架构。",
     "blocks": [],
     "plain": "说人话：一旦 AI 能帮自己设计下一代更强的 AI，进步就从“人类一代代手搓”变成了“自己踩油门加速”的飞轮。",
-    "setId": "set09",
-    "cameraPos": [
-      4.6,
-      2.8,
-      5.0
-    ],
-    "cameraTarget": [
-      0.4,
-      1.1,
-      0.0
-    ],
-    "bgColor": "#0b0e14"
+    "mode": "world",
+    "worldId": "world06",
+    "view2d": null,
+    "accent": "#38bdf8"
   },
   {
     "num": 51,
@@ -1976,18 +1572,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "说人话：电子信号比人脑神经快上百万倍。你起身倒杯咖啡的五分钟里，数据中心里成千上万个 AI 副本已经读完了几百年份的论文。",
-    "setId": "set09",
-    "cameraPos": [
-      4.8,
-      2.5,
-      5.6
-    ],
-    "cameraTarget": [
-      -0.6,
-      1.0,
-      0.2
-    ],
-    "bgColor": "#0d0d10"
+    "mode": "world",
+    "worldId": "world06",
+    "view2d": null,
+    "accent": "#f59e0b"
   },
   {
     "num": 52,
@@ -2000,18 +1588,10 @@ export const CHAPTERS_60: SlideData[] = [
     "lead": "数百万诺贝尔奖级头脑生活在同一片液冷机柜里，不眠不休，一旦一个副本顿悟，百万副本毫秒间全部掌握。",
     "blocks": [],
     "plain": "",
-    "setId": "set09",
-    "cameraPos": [
-      4.4,
-      2.6,
-      5.2
-    ],
-    "cameraTarget": [
-      1.2,
-      1.1,
-      -0.2
-    ],
-    "bgColor": "#090e15"
+    "mode": "world",
+    "worldId": "world06",
+    "view2d": null,
+    "accent": "#60a5fa"
   },
   {
     "num": 53,
@@ -2024,18 +1604,10 @@ export const CHAPTERS_60: SlideData[] = [
     "lead": "把原本需要一百年的医学、能源与材料突破，压进不到十年的高亮核里。",
     "blocks": [],
     "plain": "",
-    "setId": "set09",
-    "cameraPos": [
-      5.2,
-      3.0,
-      5.6
-    ],
-    "cameraTarget": [
-      -0.4,
-      1.0,
-      0.0
-    ],
-    "bgColor": "#0c0d12"
+    "mode": "world",
+    "worldId": "world06",
+    "view2d": null,
+    "accent": "#fbbf24"
   },
   {
     "num": 54,
@@ -2081,18 +1653,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set09",
-    "cameraPos": [
-      4.2,
-      2.6,
-      5.0
-    ],
-    "cameraTarget": [
-      -1.4,
-      1.0,
-      0.2
-    ],
-    "bgColor": "#12100c"
+    "mode": "2d",
+    "worldId": null,
+    "view2d": "versus",
+    "accent": "#34d399"
   },
   {
     "num": 55,
@@ -2138,18 +1702,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set09",
-    "cameraPos": [
-      4.2,
-      2.6,
-      5.0
-    ],
-    "cameraTarget": [
-      1.4,
-      1.0,
-      0.2
-    ],
-    "bgColor": "#0c090b"
+    "mode": "2d",
+    "worldId": null,
+    "view2d": "versus",
+    "accent": "#ef4444"
   },
   {
     "num": 56,
@@ -2199,18 +1755,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set09",
-    "cameraPos": [
-      0.0,
-      3.4,
-      6.8
-    ],
-    "cameraTarget": [
-      -0.6,
-      1.0,
-      0.0
-    ],
-    "bgColor": "#0c0c10"
+    "mode": "world",
+    "worldId": "world06",
+    "view2d": null,
+    "accent": "#f59e0b"
   },
   {
     "num": 57,
@@ -2232,18 +1780,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set10",
-    "cameraPos": [
-      6.0,
-      3.6,
-      6.6
-    ],
-    "cameraTarget": [
-      -0.8,
-      1.0,
-      0.0
-    ],
-    "bgColor": "#07090e"
+    "mode": "world",
+    "worldId": "world07",
+    "view2d": null,
+    "accent": "#fbbf24"
   },
   {
     "num": 58,
@@ -2293,18 +1833,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set10",
-    "cameraPos": [
-      5.4,
-      3.2,
-      5.8
-    ],
-    "cameraTarget": [
-      -0.4,
-      1.2,
-      0.0
-    ],
-    "bgColor": "#06080d"
+    "mode": "world",
+    "worldId": "world07",
+    "view2d": null,
+    "accent": "#f59e0b"
   },
   {
     "num": 59,
@@ -2342,18 +1874,10 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set10",
-    "cameraPos": [
-      3.4,
-      2.4,
-      4.2
-    ],
-    "cameraTarget": [
-      -0.6,
-      1.0,
-      0.6
-    ],
-    "bgColor": "#0c0d10"
+    "mode": "2d",
+    "worldId": null,
+    "view2d": "terminal",
+    "accent": "#4ade80"
   },
   {
     "num": 60,
@@ -2371,17 +1895,9 @@ export const CHAPTERS_60: SlideData[] = [
       }
     ],
     "plain": "",
-    "setId": "set10",
-    "cameraPos": [
-      2.8,
-      2.0,
-      3.6
-    ],
-    "cameraTarget": [
-      -0.5,
-      1.0,
-      0.4
-    ],
-    "bgColor": "#060505"
+    "mode": "world",
+    "worldId": "world07",
+    "view2d": null,
+    "accent": "#f97316"
   }
 ];

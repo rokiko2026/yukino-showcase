@@ -1,14 +1,12 @@
 import React from 'react';
-import { StageCanvas } from './components/StageCanvas';
-import { HUD } from './components/HUD';
+import { CinemaCanvas } from './components/CinemaCanvas';
+import { StoryOverlay } from './components/StoryOverlay';
 
-export const App: React.FC = () => {
-  return (
-    <div className="app-root">
-      <StageCanvas />
-      <HUD />
-    </div>
-  );
-};
+export const App: React.FC = () => (
+  <div className="app-root">
+    <CinemaCanvas />
+    <StoryOverlay />
+  </div>
+);
 
 export default App;

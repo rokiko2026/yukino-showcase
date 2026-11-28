@@ -3,12 +3,6 @@ import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
-/**
- * Syncs the production Vite bundle from dist/ into the repository root
- * (index.html + assets/) so Cloudflare Pages static root deployment works
- * directly without requiring a remote build command, while keeping
- * vite-entry.html intact for `npm run dev` and future `npm run build`.
- */
 function syncStaticRootPlugin(): Plugin {
   return {
     name: 'sync-static-root',
@@ -49,7 +43,5 @@ export default defineConfig({
       input: 'vite-entry.html',
     },
   },
-  server: {
-    port: 5173,
-  },
+  server: { port: 5173 },
 });
